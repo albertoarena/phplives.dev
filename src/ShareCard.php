@@ -28,6 +28,14 @@ final class ShareCard
      */
     public const int VERSION = 1;
 
+    /** The card of the Built for PHP page, from the site's root. */
+    public const string TOOLS_CARD = Site::TOOLS_PATH.'card.png';
+
+    /** Route codes in one row of the Built for PHP card. */
+    private const int CODES_PER_ROW = 4;
+
+    private const int CODE_GAP = 12;
+
     private const string FONTS = __DIR__.'/../assets/fonts/card';
 
     private const string NAME_FONT = self::FONTS.'/archivo-72-850.ttf';
@@ -218,6 +226,110 @@ final class ShareCard
         $c->text(self::MONO_FONT, 21, $x + $pad, $top + 36, 'phplives.dev', self::PRINT_BLACK);
 
         $c->postmark($stampX, $stampY, $stamp, [$entry->shipped->format('d/m'), $entry->shipped->format('Y')], self::PRUSSIAN_INK, 9, 0.9, self::RING_FONT, self::MONO_FONT);
+
+        return $c->png();
+    }
+
+    /**
+     * The address of the Built for PHP card. Its version changes with the languages it shows.
+     *
+     * @param  list<string>  $languages  Language codes from EntryValidator::LANGUAGES, most common first.
+     */
+    public static function toolsUrl(array $languages): string
+    {
+        return Site::URL.self::TOOLS_CARD.'?v='.substr(sha1(implode("\n", [self::VERSION, 'built-for-php', ...$languages])), 0, 8);
+    }
+
+    /**
+     * The text for people who cannot see the Built for PHP card.
+     *
+     * @param  list<string>  $languages
+     */
+    public static function toolsAlt(array $languages): string
+    {
+        return 'Label for Built for PHP: '.self::toolsLine($languages).'. phplives.dev';
+    }
+
+    /**
+     * "tools written in Go, Rust and Zig", for the card's text and the page's description.
+     *
+     * @param  list<string>  $languages
+     */
+    public static function toolsLine(array $languages): string
+    {
+        $labels = array_map(Format::languageLabel(...), $languages);
+        $last = array_pop($labels);
+
+        return match (true) {
+            $last === null => 'tools written in other languages',
+            $labels === [] => "tools written in {$last}",
+            default => 'tools written in '.implode(', ', $labels)." and {$last}",
+        };
+    }
+
+    /**
+     * The card of the Built for PHP page as PNG bytes: a white label in the middle
+     * square, with the page's title, the route code of each language and the page's
+     * address. Like every card, it never uses Signal Orange.
+     *
+     * @param  list<string>  $languages  Language codes, most common first.
+     */
+    public function toolsPng(array $languages): string
+    {
+        $pad = self::PAD;
+        $w = self::LABEL_W;
+        $x = self::LABEL_X;
+        $rows = (int) ceil(count($languages) / self::CODES_PER_ROW);
+        $codeH = self::FROM_H - 32;
+        $titleH = 34 + 18 + 72 * 0.74 + 26;
+        $codesH = $rows === 0 ? 0 : 50 + $rows * $codeH + ($rows - 1) * self::CODE_GAP + 22;
+        $h = $titleH + self::RULE + ($rows === 0 ? 0 : $codesH + self::RULE) + self::FOOT_H;
+        $y = (self::HEIGHT - $h) / 2;
+        $c = new ShareCanvas(self::WIDTH, self::HEIGHT, self::PRUSSIAN_INK);
+
+        $c->shadow($x, $y, $w, $h, 22, 44, -10, self::PRUSSIAN_INK, self::SHADOW, 0.75);
+
+        // Outside the square, as on the entry cards: waves on the left, the site and its line on the right.
+        $c->waves(44, 270, 200, 3, 45, 50, 5.2, 4, self::FIELD_WAVES);
+        $c->text(self::MONO_FONT, 19, 950, 262, 'phplives.dev', self::BAND_MUTED_INK, 0.02);
+        $c->text(self::NAME_FONT, 34, 950, 312, 'PHP delivers.', self::BAND_TEXT, 0, 0.12);
+        $c->text(self::NAME_FONT, 34, 950, 350, 'PHP lives!', self::BAND_TEXT, 0, 0.12);
+
+        $c->roundRect($x, $y, $w, $h, 6, self::THERMAL_WHITE);
+
+        // CONTENTS: the page's title, in the shape of an entry name.
+        $c->text(self::BOLD_FONT, 13, $x + $pad, $y + 34, 'CONTENTS', self::PRINT_GREY, 0.09);
+        $size = $c->shrink(self::NAME_FONT, 'Built for PHP.', $w - 2 * $pad, 72);
+        $c->text(self::NAME_FONT, $size, $x + $pad, $y + 34 + 18 + $size * 0.74, 'Built for PHP.', self::PRINT_BLACK, 0, 0.12);
+        $top = $y + $titleH;
+        $c->rule($x, $top, $w, self::RULE, self::PRINT_BLACK);
+        $top += self::RULE;
+
+        // WRITTEN IN: one route code for each language, up to 4 in a row.
+        if ($rows > 0) {
+            $c->text(self::BOLD_FONT, 13, $x + $pad, $top + 34, 'WRITTEN IN', self::PRINT_GREY, 0.09);
+
+            foreach (array_values($languages) as $index => $language) {
+                $col = $index % self::CODES_PER_ROW;
+                $row = intdiv($index, self::CODES_PER_ROW);
+                $this->route(
+                    $c,
+                    $x + $pad + $col * (self::ROUTE_W + self::CODE_GAP),
+                    $top + 50 + $row * ($codeH + self::CODE_GAP),
+                    self::ROUTE_W,
+                    $codeH,
+                    Format::languageCode($language),
+                    Format::languageLabel($language),
+                );
+            }
+
+            $top += $codesH;
+            $c->rule($x, $top, $w, self::RULE, self::PRINT_BLACK);
+            $top += self::RULE;
+        }
+
+        // The foot: the page's address.
+        $c->text(self::MONO_FONT, 21, $x + $pad, $top + 36, 'phplives.dev/built-for-php', self::PRINT_BLACK);
 
         return $c->png();
     }

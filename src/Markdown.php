@@ -46,7 +46,7 @@ final class Markdown
 
         if ($tools !== null) {
             $text .= "\n## Built for PHP\n\n"
-                ."Tools that run, build or check PHP code, written in another language. Each one shipped in the last 6 months. The list is at ".Site::URL.Site::TOOLS_PATH."\n\n"
+                .'Tools written in other languages that run, build or check PHP code. Each one shipped in the last 6 months. The list is at '.Site::URL.Site::TOOLS_PATH."\n\n"
                 .self::list($tools->current());
         }
 

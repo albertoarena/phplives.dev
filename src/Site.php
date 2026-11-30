@@ -145,7 +145,8 @@ final readonly class Site
 
     /**
      * The Built for PHP page: the tools that shipped in the last 6 months, newest first,
-     * in the same parts as the main page. Older tools keep their own pages only.
+     * in the same parts as the main page. The 3 tools that shipped last get a full label.
+     * Older tools keep their own pages only.
      *
      * @return array<string, string>
      */
@@ -156,24 +157,22 @@ final readonly class Site
         }
 
         $current = $this->tools->current();
-        $featured = Bundles::featured($current, $this->today);
-        $rest = array_values(array_filter($current, fn (Entry $e) => ! in_array($e, $featured, true)));
-        [$latestTitle, $latestNote] = $this->latestHead($current, count($featured));
+        $featured = array_slice($current, 0, Bundles::FULL_LABELS);
+        $rest = array_slice($current, Bundles::FULL_LABELS);
+        $languages = array_keys($this->languageCounts($current));
 
         return [
             ltrim(self::TOOLS_PATH, '/').'index.html' => $this->page('built-for-php', 'Built for PHP | phplives.dev', self::TOOLS_PATH, [
                 'entries' => $current,
                 'featured' => $featured,
-                'latestTitle' => $latestTitle,
-                'latestNote' => $latestNote,
                 'bundles' => Bundles::group($rest, $this->today),
                 'cutoff' => Format::date(Entries::cutoff($this->today)),
                 'languages' => $this->languageSummary($current),
                 'weekScript' => $this->script('week.js'),
             ], [
-                'description' => 'Tools that run, build or check PHP code, written in another language. Each one shipped in the last 6 months and links to its own source.',
+                'description' => ucfirst(ShareCard::toolsLine($languages)).' that run, build or check PHP code.',
                 'toolsFeed' => true,
-            ]),
+            ] + ($this->shareCards ? ['image' => ShareCard::toolsUrl($languages), 'imageAlt' => ShareCard::toolsAlt($languages)] : [])),
         ];
     }
 
@@ -405,7 +404,8 @@ final readonly class Site
     }
 
     /**
-     * Draws the share card of each entry, current or archived, next to its page.
+     * Draws the share card of each entry, current or archived, next to its page, and
+     * the card of the Built for PHP page.
      */
     private function writeShareCards(string $outDir): void
     {
@@ -413,6 +413,10 @@ final readonly class Site
 
         foreach ($this->everyEntry() as $entry) {
             file_put_contents(rtrim($outDir, '/').ShareCard::path($entry), $card->png($entry));
+        }
+
+        if ($this->tools !== null) {
+            file_put_contents(rtrim($outDir, '/').ShareCard::TOOLS_CARD, $card->toolsPng(array_keys($this->languageCounts($this->tools->current()))));
         }
     }
 
@@ -679,9 +683,22 @@ final readonly class Site
      */
     private function languageSummary(array $tools): string
     {
-        $counts = array_count_values(array_map(fn (Entry $e) => Format::languageLabel($e->language), $tools));
-        uksort($counts, fn (string $a, string $b) => [$counts[$b], $a] <=> [$counts[$a], $b]);
+        $counts = $this->languageCounts($tools);
 
-        return implode(', ', array_map(fn (string $label, int $n) => "{$n} {$label}", array_keys($counts), $counts));
+        return implode(', ', array_map(fn (string $language, int $n) => "{$n} ".Format::languageLabel($language), array_keys($counts), $counts));
+    }
+
+    /**
+     * Tools per language, most common first, then by the language's name.
+     *
+     * @param  list<Entry>  $tools
+     * @return array<string, int>
+     */
+    private function languageCounts(array $tools): array
+    {
+        $counts = array_count_values(array_map(fn (Entry $e) => $e->language, $tools));
+        uksort($counts, fn (string $a, string $b) => [$counts[$b], Format::languageLabel($a)] <=> [$counts[$a], Format::languageLabel($b)]);
+
+        return $counts;
     }
 }

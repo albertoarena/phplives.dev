@@ -182,3 +182,39 @@ it('draws a tool card with its language code, and no orange', function () {
     expect(md5($go))->not->toBe(md5($card->png(Entry::fromArray('roadrunner-3-0', validTool(['language' => 'rust'])))))
         ->and($orange)->toBe(0);
 });
+
+it('gives the Built for PHP card its own place, with a version that changes with the languages', function () {
+    expect(ShareCard::TOOLS_CARD)->toBe('/built-for-php/card.png')
+        ->and(ShareCard::toolsUrl(['go', 'rust']))->toStartWith('https://phplives.dev/built-for-php/card.png?v=')
+        ->and(ShareCard::toolsUrl(['go', 'rust']))->not->toBe(ShareCard::toolsUrl(['go']));
+});
+
+it('draws the Built for PHP card: a white label in the middle square, with no orange', function (array $languages) {
+    if (! ShareCard::available()) {
+        $this->markTestSkipped('GD with FreeType is not installed.');
+    }
+
+    $png = (new ShareCard())->toolsPng($languages);
+    $im = imagecreatefromstring($png);
+    $orange = 0;
+    $whiteOutside = 0;
+
+    for ($y = 0; $y < 630; $y += 3) {
+        for ($x = 0; $x < 1200; $x += 3) {
+            $c = imagecolorat($im, $x, $y);
+            [$r, $g, $b] = [($c >> 16) & 0xFF, ($c >> 8) & 0xFF, $c & 0xFF];
+            $orange += (int) ($r > 200 && $g > 60 && $g < 130 && $b < 80);
+            $whiteOutside += (int) ($c === 0xFFFFFF && ($x < ShareCard::SQUARE_LEFT || $x >= ShareCard::SQUARE_LEFT + 630));
+        }
+    }
+
+    expect(getimagesizefromstring($png))->toMatchArray([0 => 1200, 1 => 630])
+        ->and(imagecolorat($im, 2, 2))->toBe(0x12285A)
+        ->and(imagecolorat($im, 600, 315))->not->toBe(0x12285A)
+        ->and($orange)->toBe(0)
+        ->and($whiteOutside)->toBe(0)
+        ->and(md5($png))->not->toBe(md5((new ShareCard())->toolsPng(['zig'])));
+})->with([
+    'four languages' => [['go', 'javascript', 'rust', 'typescript']],
+    'all seven' => [['go', 'rust', 'javascript', 'typescript', 'c', 'cpp', 'zig']],
+]);

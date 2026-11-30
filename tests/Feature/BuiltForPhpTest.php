@@ -94,7 +94,7 @@ it('opens the page with the sticker on "for", the lede and the send row', functi
     expect(bfpTexts($doc, 'h1'))->toBe(['Built for PHP.'])
         ->and(bfpTexts($doc, 'h1 .stuck'))->toBe(['for'])
         ->and($doc->querySelector('title')->textContent)->toBe('Built for PHP | phplives.dev')
-        ->and(bfpTexts($doc, '.hero .lede'))->toBe(['Tools that run, build or check PHP code, written in another language. Each one shipped in the last 6 months and links to its own source.'])
+        ->and(bfpTexts($doc, '.hero .lede'))->toBe(['Tools written in other languages that run, build or check PHP code. Each one shipped in the last 6 months and links to its own source.'])
         ->and(bfpTexts($doc, '.hero .send a'))->toBe(['Suggest a tool', 'or read the rules'])
         ->and(bfpHrefs($doc, '.hero .send a'))->toBe([
             'https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-project.yml',
@@ -237,4 +237,31 @@ it('shares a tool page with its own card, or with the site card when cards are o
 
     expect($image(true))->toStartWith('https://phplives.dev/built-for-php/tool-0/card.png?v=')
         ->and($image(false))->toBe('https://phplives.dev/share.png?v=3');
+});
+
+it('puts the 3 tools that shipped last on full labels, under "Newest", with no note', function () {
+    // Tool 0 shipped first but was added last: it stays a stub.
+    writeTools($this, 5);
+    writeTool($this->tools, '2026-09-01-tool-0.php', ['name' => 'Tool 0', 'added' => '2026-10-19']);
+    $doc = bfpDoc(bfpSite($this)->pages()['built-for-php/index.html']);
+
+    expect(bfpTexts($doc, '.bundle-new .lab h4'))->toBe(['Tool 4', 'Tool 3', 'Tool 2'])
+        ->and(bfpTexts($doc, '#this-week-title'))->toBe(['Newest'])
+        ->and($doc->querySelector('.bundle-new .bundle-note'))->toBeNull()
+        ->and(bfpTexts($doc, '.stub h4'))->toBe(['Tool 1', 'Tool 0']);
+});
+
+it('gives the page its own link card, from the languages of its tools', function () {
+    writeTools($this, 5, ['rust', 'go', 'typescript', 'go', 'javascript']);
+    $tools = Entries::load($this->tools, $this->today, tools: true);
+    $entries = Entries::load($this->dir, $this->today);
+    $doc = fn (bool $cards) => bfpDoc((new Site($entries, $this->today, shareCards: $cards, qrPng: false, tools: $tools))->pages()['built-for-php/index.html']);
+    $meta = fn (HTMLDocument $d, string $selector) => $d->querySelector($selector)->getAttribute('content');
+    $on = $doc(true);
+
+    expect($meta($on, 'meta[property="og:title"]'))->toBe('Built for PHP | phplives.dev')
+        ->and($meta($on, 'meta[property="og:description"]'))->toBe('Tools written in Go, JavaScript, Rust and TypeScript that run, build or check PHP code.')
+        ->and($meta($on, 'meta[property="og:image"]'))->toStartWith('https://phplives.dev/built-for-php/card.png?v=')
+        ->and($meta($on, 'meta[property="og:image:alt"]'))->toBe('Label for Built for PHP: tools written in Go, JavaScript, Rust and TypeScript. phplives.dev')
+        ->and($meta($doc(false), 'meta[property="og:image"]'))->toBe('https://phplives.dev/share.png?v=3');
 });

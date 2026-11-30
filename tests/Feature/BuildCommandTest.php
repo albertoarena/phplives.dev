@@ -199,6 +199,7 @@ it('builds the Built for PHP page from the entries-for folder next to the entrie
         ->and($output)->toContain('/dev/null: 1 of 2 makers have a profile.')
         ->and($this->tmp.'/dist/built-for-php/index.html')->toBeFile()
         ->and($this->tmp.'/dist/built-for-php/tool-01/index.html')->toBeFile()
+        ->and(! ShareCard::available() || is_file($this->tmp.'/dist/built-for-php/card.png'))->toBeTrue()
         ->and(file_get_contents($this->tmp.'/dist/built-for-php/tool-01/index.html'))->toContain('href="https://dev-null.sh/@nunomaduro"');
 });
 
