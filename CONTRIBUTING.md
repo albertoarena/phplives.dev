@@ -23,6 +23,7 @@ A project qualifies when all three are true:
 - If the project has no releases: its first version tag.
 - If it has neither: a launch post by the maker.
 - A repo creation date alone is not enough.
+- **A release counts only when it is final.** GitHub must not mark it as a pre-release, and its own notes must not call it an alpha, a beta or a preview. A project with only pre-releases can be suggested again when its first final release ships.
 
 A new **major** version (such as Pest 5) can be its own entry, dated by its
 release. A minor or patch release does not qualify. **TYPO3** is the exception:
@@ -133,6 +134,35 @@ unknown stack or topic, a text that is too long, an em dash, a version straight 
 PHP or a framework, or a link that is not HTTPS.
 It also stops on a bad package name or licence id. On a pull
 request, CI also checks that each link in the entry works.
+
+## Built for PHP
+
+The [Built for PHP](https://phplives.dev/built-for-php/) page is a second list. It
+shows tools for PHP that are written in another language. A tool qualifies when
+all four are true:
+
+1. **It shipped in the last 6 months.** The date rules are the same as for the
+   main list.
+2. **A public link proves that it shipped.**
+3. **Its main purpose is PHP.** It runs, builds, tests, analyses, packages or
+   deploys PHP code, as its own source says. Tools for many languages do not
+   qualify. Hosted services do not qualify.
+4. **It is written mainly in another language.** A tool written mainly in PHP
+   goes on the main list.
+
+To suggest a tool, use the same
+[suggestion form](https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-project.yml)
+and choose "Built for PHP".
+
+To send a tool as a pull request, add one file to `entries-for/`. The file name
+and the fields are the same as for an entry in `entries/`, with one change: the
+`language` field replaces `stack`. In the `devnull` draft, start with "Built for
+PHP:" and end with "See more at https://phplives.dev/built-for-php/".
+
+**Language codes:** `go` (Go), `rust` (Rust), `javascript` (JavaScript),
+`typescript` (TypeScript), `c` (C), `cpp` (C++) or `zig` (Zig). Use the language
+that most of the tool's own code is written in. The label shows the code as a file
+extension, such as RS for Rust.
 
 ## Changes to the code
 

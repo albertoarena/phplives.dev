@@ -1,5 +1,5 @@
 name: Suggest a project
-description: Something shipped with PHP in the last 6 months.
+description: Something shipped with PHP in the last 6 months, or a tool for PHP written in another language.
 title: "Suggest: "
 labels: ["candidate"]
 body:
@@ -7,6 +7,15 @@ body:
     attributes:
       value: |
         Thank you. The editor checks each suggestion against the project's own source. [CONTRIBUTING.md](https://github.com/albertoarena/phplives.dev/blob/main/CONTRIBUTING.md) says what qualifies.
+  - type: dropdown
+    id: list
+    attributes:
+      label: Which list?
+      options:
+        - Built with PHP (the manifest)
+        - Built for PHP (a tool written in another language)
+    validations:
+      required: true
   - type: input
     id: name
     attributes:
@@ -47,5 +56,5 @@ body:
       options:
         - label: It shipped in the last 6 months.
           required: true
-        - label: PHP is the main language on its server side.
+        - label: PHP is the main language on its server side, or it is a tool for PHP written mainly in another language.
           required: true

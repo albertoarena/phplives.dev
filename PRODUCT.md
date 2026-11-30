@@ -49,6 +49,10 @@ never makes the case for PHP itself.
 - Each entry has its own page, with its full label, its details and its own share
   image.
 - A Privacy page, a Credits page and a Feeds page.
+- A Built for PHP page (`/built-for-php/`) lists tools for PHP that are written in
+  another language and shipped in the last 6 months. The tools come from
+  `entries-for/`, and each one has its own page. The page has its own feed. The
+  build makes the page, and every link to it, only when there are at least 5 tools.
 - Three views on the main page: Labels (the default), List and Map. The Map shows the
   entries as a tree, by stack or by topic, and opens on This Week. The stacks on the
   manifest slip open their branch of the Map.

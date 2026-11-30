@@ -334,6 +334,15 @@ One page per entry. Top to bottom:
 - **Neighbour stubs, below 1100px:** a two-cell row under the docket, 28px below it, with a 16px gap (12px below 700px). The earlier parcel is always in the left cell and the later one in the right cell. The first and last entries show one stub, in its own cell.
 - **Below 700px:** the label blocks drop to 16px by 18px of padding, the postmark to 124px, and the docket's side padding to 18px.
 
+### Built for PHP page (`/built-for-php/`)
+A second list, for tools that run, build or check PHP code and are written in another language. It uses the parts of the main page: the hero, the slip, the section head, This week (or Added last) with up to 3 full labels, and the stubs in week and month bundles. It has no search, no filters, no List or Map view and no /dev/null band.
+- **Hero:** the heading is "Built for PHP." The word "for" sits on the white sticker of "PHP lives!", inline with the rest of the line, with small margins. Under the lede, the send row has the paper button "Suggest a tool" (with the GitHub mark) and the bold link "or read the rules". The note under it reads "Built with PHP? It goes on the manifest.", and "the manifest" links to the main page.
+- **Slip:** the head reads "Built for PHP" and today's date. The rows are Parcels, Shipped since, Last shipped and Written in ("2 Go, 1 Rust": most common first, then by name). A last row, Built with PHP, links "Back to the manifest" with a right arrow, in the style of the Archive row. The perforated foot is the same.
+- **No Signal Orange:** no tool is the newest parcel. The page and the tool pages have no orange strip, no NEWEST tag and no orange postmark.
+- **Older tools:** a tool older than 6 months leaves the page. Its own page stays.
+- **Tool pages (`/built-for-php/{slug}/`):** the entry page, with "Back to Built for PHP". The nav marks Built for PHP as current. The neighbour stubs are tools only. The docket adds a Written in row. The share title is "Name: built for PHP", and the share card shows the language code.
+- **Links in:** while the page is on, the nav links to it, and the manifest slip ends with a Built for PHP row: "5 tools in other languages" (or "1 tool in another language") with a right arrow. The build turns the page on only with at least 5 tools.
+
 ## Elevation & Depth
 
 Depth is paper lying on a surface. Every sheet of paper (label, slip, search slip, sheet, sticker, CTA, command strip, docket, stub) has one soft drop shadow tinted with Prussian blue. Nothing else casts a shadow. A label lifts 3px on hover, and its shadow grows. On its own entry page the label does not lift, because it is not a link there. Stubs never lift: a home stub keeps its drop shadow, and a neighbour stub keeps the rest shadow. The command strip inside the docket has no shadow, because it is printed on the docket, not laid on it. In the dark theme the shadows are black and deeper.
@@ -476,7 +485,7 @@ The main page groups the entries in bundles. Each bundle opens with a head on th
 - **Months:** the older entries in the 6-month window are in one bundle per month, such as "September 2026".
 
 ### Route code
-The stack code printed inverse: Print Black block, white condensed weight 900 code, the stack name in small type below it. The same block, smaller, marks the stack in table rows.
+The stack code printed inverse: Print Black block, white condensed weight 900 code, the stack name in small type below it. The same block, smaller, marks the stack in table rows. On the Built for PHP page and its tool pages, the block holds the tool's language, printed as a file extension: GO, RS, JS, TS, C, CPP or ZIG. Its label for screen readers reads "Written in: Rust", not "Stack: Rust".
 
 ### Manifest slip
 The white slip in the hero. A head with "Manifest" and today's date over a 3px print rule. Then rows of term and value: Parcels, Shipped since, Last shipped and Stacks. Each stack in the Stacks row ("33 Laravel") is a link that opens the Map on that stack's branch, sorted by stack, and scrolls to it. Its address is `/#stack=laravel&view=map`. Parcels counts only the parcels on the main page, so it agrees with Shipped since. When the archive has parcels, a last row, Archive, links to it: "1 older parcel" or "N older parcels", in Archivo 700 with a right arrow. With an empty archive, the row is left out. A perforated foot holds one note, and it hides on narrow screens.
@@ -510,7 +519,7 @@ Feeds uses the same head and sheet. Each feed is one row in three columns: its n
 On every page. It opens with the **contribute row**: a section-style heading ("Open source. Anyone can help."), one line of text, and the contribute CTA with its text link on the right. A Field Line hairline splits it from the rest: the maker line, the links, the fine print, and Privacy · Credits · Feeds. Feeds links to `/feeds/`. The note under the main section head also links to it: "Follow new entries by RSS".
 
 ### Navigation
-The top bar: the wordmark "phplives.dev" (condensed 75%, weight 800) on the left, then Manifest, Archive and "Commit it on /dev/null", then the theme toggle. The current page is underlined with a 2px line. Links on paper and on the field underline at 1px and thicken to 2px on hover.
+The top bar: the wordmark "phplives.dev" (condensed 75%, weight 800) on the left, then Manifest, Archive, Built for PHP (only while that page is on) and "Commit it on /dev/null", then the theme toggle. The current page is underlined with a 2px line. Links on paper and on the field underline at 1px and thicken to 2px on hover.
 
 ### Motion
 Labels print in once on load: each one reveals from top to bottom with a clip-path over .95s, 70ms after the one before. Then each postmark stamps down, scaling from 1.3 to 1 over .4s, 700ms after its label starts. The label on an entry page prints in and stamps in the same way. Home stubs do not print in or stamp. They only tear in. Each stub reveals from the top with a clip-path over .45s. At the same time it drops 6px and settles from -0.6deg. A stub starts 600ms after load, plus 40ms for each place in its bundle. The delay stops growing after the 12th stub. The docket and the neighbour stubs do not move. The print-in, the stamp and the tear-in are all off under `prefers-reduced-motion`. The theme change fades the field over .3s.
