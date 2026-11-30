@@ -2,7 +2,7 @@
 
 return [
     'name' => 'bun-php plugin 1.0',
-    'sentence' => 'A Bun plugin that imports .php files and turns their functions into async, typed JavaScript functions.',
+    'sentence' => 'The first stable version of bun-php, a Bun plugin that imports .php files and turns their functions into async, typed JavaScript functions.',
     'details' => 'PHP 8.5 runs inside WebAssembly, so no PHP binary is needed. Version 1.0 renames php.call() to php.$call() on imported modules. Inline snippets that mix HTML and PHP no longer work.',
     'makers' => [
         ['name' => 'Stanislav Khromov', 'github' => 'khromov'],
@@ -14,7 +14,7 @@ return [
     ],
     'source' => 'https://github.com/khromov/bun-php',
     'language' => 'typescript',
-    'devnull' => 'Built for PHP: bun-php plugin 1.0. A Bun plugin that imports .php files and turns their functions into async, typed JavaScript functions. https://github.com/khromov/bun-php'
+    'devnull' => 'Built for PHP: bun-php plugin 1.0. The first stable version of bun-php, a Bun plugin that imports .php files and turns their functions into async, typed JavaScript functions. https://github.com/khromov/bun-php'
         ."\n\n".'See more at https://phplives.dev/built-for-php/',
     'checked' => '2026-11-30',
     'added' => '2026-11-30',
