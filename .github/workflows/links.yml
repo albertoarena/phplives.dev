@@ -1,6 +1,7 @@
 name: Links
 
-# On a pull request, checks the links in the entries it adds or changes. A pull
+# On a pull request, checks the links in the entries it adds or changes, in
+# entries/ and in entries-for/ (the Built for PHP tools). A pull
 # request that changes no entry file runs this job only when it changes the
 # checker. The job then checks every entry.
 #
@@ -18,6 +19,7 @@ on:
   pull_request:
     paths:
       - 'entries/**'
+      - 'entries-for/**'
       - 'bin/check-links'
       - 'src/Http.php'
       - 'src/LinkCheck.php'
@@ -67,7 +69,7 @@ jobs:
           files=''
           state=''
           if [ "$EVENT" = 'pull_request' ]; then
-            files=$(git diff --name-only --diff-filter=AMR "origin/${BASE_REF}...HEAD" -- 'entries/*.php')
+            files=$(git diff --name-only --diff-filter=AMR "origin/${BASE_REF}...HEAD" -- 'entries/*.php' 'entries-for/*.php')
           fi
           if [ "$EVENT" = 'schedule' ]; then
             state='--state=.links/warnings.json'

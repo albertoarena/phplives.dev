@@ -27,3 +27,10 @@ it('serves the site on phplives.dev and www.phplives.dev', function () {
         ['pattern' => 'www.phplives.dev', 'custom_domain' => true],
     ]);
 });
+
+it('checks the links of the Built for PHP tools too', function () {
+    $workflow = file_get_contents(dirname(__DIR__, 2).'/.github/workflows/links.yml');
+
+    expect($workflow)->toContain("      - 'entries-for/**'\n")
+        ->toContain("-- 'entries/*.php' 'entries-for/*.php')");
+});
