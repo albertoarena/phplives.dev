@@ -151,3 +151,34 @@ describe('the image', function () {
         expect((hrtime(true) - $start) / 1e9)->toBeLessThan(3.0);
     });
 });
+
+it('puts a tool card next to the tool page, with a version that changes with its language', function () {
+    $tool = Entry::fromArray('roadrunner-3-0', validTool());
+    $rust = Entry::fromArray('roadrunner-3-0', validTool(['language' => 'rust']));
+
+    expect(ShareCard::path($tool))->toBe('/built-for-php/roadrunner-3-0/card.png')
+        ->and(ShareCard::url($tool))->toStartWith('https://phplives.dev/built-for-php/roadrunner-3-0/card.png?v=')
+        ->and(ShareCard::url($tool))->not->toBe(ShareCard::url($rust));
+});
+
+it('draws a tool card with its language code, and no orange', function () {
+    if (! ShareCard::available()) {
+        $this->markTestSkipped('GD with FreeType is not installed.');
+    }
+
+    $card = new ShareCard();
+    $go = $card->png(Entry::fromArray('roadrunner-3-0', validTool()));
+    $im = imagecreatefromstring($go);
+    $orange = 0;
+
+    for ($y = 0; $y < 630; $y += 3) {
+        for ($x = 0; $x < 1200; $x += 3) {
+            $c = imagecolorat($im, $x, $y);
+            [$r, $g, $b] = [($c >> 16) & 0xFF, ($c >> 8) & 0xFF, $c & 0xFF];
+            $orange += (int) ($r > 200 && $g > 60 && $g < 130 && $b < 80);
+        }
+    }
+
+    expect(md5($go))->not->toBe(md5($card->png(Entry::fromArray('roadrunner-3-0', validTool(['language' => 'rust'])))))
+        ->and($orange)->toBe(0);
+});

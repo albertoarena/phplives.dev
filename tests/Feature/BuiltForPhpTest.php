@@ -227,3 +227,14 @@ it('writes the language in the Markdown copy of a tool', function () {
     expect(bfpSite($this)->files()['built-for-php/tool-0.md'])->toContain("- Written in: Rust\n")
         ->not->toContain('- Stack:');
 });
+
+it('shares a tool page with its own card, or with the site card when cards are off', function () {
+    writeTools($this, 5);
+    $tools = Entries::load($this->tools, $this->today, tools: true);
+    $entries = Entries::load($this->dir, $this->today);
+    $image = fn (bool $cards) => bfpDoc((new Site($entries, $this->today, shareCards: $cards, qrPng: false, tools: $tools))->pages()['built-for-php/tool-0/index.html'])
+        ->querySelector('meta[property="og:image"]')->getAttribute('content');
+
+    expect($image(true))->toStartWith('https://phplives.dev/built-for-php/tool-0/card.png?v=')
+        ->and($image(false))->toBe('https://phplives.dev/share.png?v=3');
+});

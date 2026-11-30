@@ -42,7 +42,7 @@ $arrow = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="cu
           <div><dt>Shipped since</dt><dd class="mono"><?= $e($cutoff) ?></dd></div>
 <?php if ($entries): ?>
           <div><dt>Last shipped</dt><dd class="mono"><time datetime="<?= $entries[0]->shipped->format('Y-m-d') ?>"><?= $e(Format::date($entries[0]->shipped)) ?></time></dd></div>
-          <div><dt>Written in</dt><dd><?= $e($languages) ?></dd></div>
+          <div class="slip-stacks"><dt>Written in</dt><dd><?= $e($languages) ?></dd></div>
 <?php endif ?>
           <div class="slip-archive"><dt>Built with PHP</dt><dd><a href="/">Back to the manifest<?= $arrow ?></a></dd></div>
         </dl>
