@@ -97,7 +97,7 @@ it('opens the page with the sticker on "for", the lede and the send row', functi
         ->and(bfpTexts($doc, '.hero .lede'))->toBe(['Tools written in other languages that run, build or check PHP code. Each one shipped in the last 6 months and links to its own source.'])
         ->and(bfpTexts($doc, '.hero .send a'))->toBe(['Suggest a tool', 'or read the rules'])
         ->and(bfpHrefs($doc, '.hero .send a'))->toBe([
-            'https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-project.yml',
+            'https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-tool.yml',
             'https://github.com/albertoarena/phplives.dev/blob/main/CONTRIBUTING.md#built-for-php',
         ])
         ->and(bfpTexts($doc, '.hero .send-note'))->toBe(['Built with PHP? It goes on the manifest.'])

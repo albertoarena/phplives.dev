@@ -5,7 +5,7 @@ return [
     'sentence' => 'The first stable version of PHPantom, a PHP language server written in Rust that gives your editor completion, hover, go-to-definition and diagnostics.',
     'details' => 'Version 1.0 adds support for Symfony, Doctrine, Drupal, WordPress, Yii 3 and Tempest. Twig templates now work in any project. Settings and diagnostic names now follow one naming scheme. The old names still work, with a warning.',
     'makers' => [
-        ['name' => 'Anders Jenbo', 'github' => 'AJenbo'],
+        ['name' => 'PHPantom', 'github' => 'PHPantom-dev'],
     ],
     'shipped' => '2026-11-23',
     'proof' => [

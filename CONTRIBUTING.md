@@ -150,9 +150,8 @@ all four are true:
 4. **It is written mainly in another language.** A tool written mainly in PHP
    goes on the main list.
 
-To suggest a tool, use the same
-[suggestion form](https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-project.yml)
-and choose "Built for PHP".
+To suggest a tool, use the
+[tool suggestion form](https://github.com/albertoarena/phplives.dev/issues/new?template=suggest-a-tool.yml).
 
 To send a tool as a pull request, add one file to `entries-for/`. The file name
 and the fields are the same as for an entry in `entries/`, with one change: the
