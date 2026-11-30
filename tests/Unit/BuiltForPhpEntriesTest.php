@@ -31,7 +31,7 @@ it('rejects a stack on a tool', function () {
 });
 
 it('rejects a language on a main entry', function () {
-    expect(errorsFor(validEntry(['language' => 'go'])))->toContain('Unknown field: language.');
+    expect((new EntryValidator(new DateTimeImmutable('2026-10-16')))->errors(validEntry(['language' => 'go']), '2026-09-01-pest-5.php'))->toContain('Unknown field: language.');
 });
 
 it('accepts every language code', function (string $language) {

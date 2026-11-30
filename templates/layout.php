@@ -12,8 +12,10 @@
  * @var string|null $markdown The address of the page's Markdown copy, when it has one.
  * @var string|null $image The page's own share card, with $imageAlt. Null for the site's.
  * @var string|null $imageAlt
+ * @var bool $toolsPage True when the site has the Built for PHP page. The nav then links to it.
+ * @var bool $toolsFeed True on the Built for PHP page: it points to its own feed too.
  */
-$nav = ['/' => 'Manifest', '/archive/' => 'Archive'];
+$nav = ['/' => 'Manifest', '/archive/' => 'Archive'] + ($toolsPage ? ['/built-for-php/' => 'Built for PHP'] : []);
 ?>
 <!doctype html>
 <html lang="en">
@@ -32,6 +34,9 @@ $nav = ['/' => 'Manifest', '/archive/' => 'Archive'];
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="me" href="https://phpc.social/@albertoarena">
 <link rel="alternate" type="application/atom+xml" title="phplives.dev" href="/feed.xml">
+<?php if ($toolsFeed): ?>
+<link rel="alternate" type="application/atom+xml" title="phplives.dev: Built for PHP" href="/built-for-php/feed.xml">
+<?php endif ?>
 <?php if ($markdown !== null): ?>
 <link rel="alternate" type="text/markdown" href="<?= $e($markdown) ?>">
 <?php endif ?>

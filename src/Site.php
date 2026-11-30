@@ -39,6 +39,12 @@ final readonly class Site
      */
     public const bool ENTRY_PAGES = true;
 
+    /**
+     * The Built for PHP page goes live only with this many tools in entries-for/.
+     * With fewer, the site has no page, no tool pages and no link to them.
+     */
+    public const int MIN_TOOLS = 5;
+
     /** @var array<string, true> Lower-case GitHub usernames that have a /dev/null profile. */
     private array $devnullUsers;
 
@@ -48,6 +54,9 @@ final readonly class Site
     /** True when each entry page offers its QR code as a PNG file too. See QrCode. */
     private bool $qrPng;
 
+    /** The tools of the Built for PHP page. Null while the page is off. See MIN_TOOLS. */
+    private ?Entries $tools;
+
     /**
      * @param  list<string>  $devnullUsers  GitHub usernames with a /dev/null profile.
      * @param  list<Post>  $posts  The site account's /dev/null posts that link to the site.
@@ -56,6 +65,8 @@ final readonly class Site
      *                                 a card for each entry page when GD can.
      * @param  bool|null  $qrPng  False to offer the QR code as SVG only. Null to write the PNG file
      *                            too when GD can.
+     * @param  Entries|null  $tools  The Built for PHP list, from entries-for/. The page is on only
+     *                               with at least MIN_TOOLS of them.
      */
     public function __construct(
         private Entries $entries,
@@ -65,7 +76,9 @@ final readonly class Site
         private bool $entryPages = self::ENTRY_PAGES,
         ?bool $shareCards = null,
         ?bool $qrPng = null,
+        ?Entries $tools = null,
     ) {
+        $this->tools = $tools !== null && count($tools->all()) >= self::MIN_TOOLS ? $tools : null;
         $this->devnullUsers = array_fill_keys(array_map(strtolower(...), $devnullUsers), true);
         $this->shareCards = $entryPages && ($shareCards ?? ShareCard::available());
         $this->qrPng = $entryPages && ($qrPng ?? QrCode::pngAvailable());
@@ -97,6 +110,7 @@ final readonly class Site
                 'cutoff' => $cutoff,
                 'stacks' => $this->stackSummary($current),
                 'archivedCount' => count($this->entries->archived()),
+                'toolsCount' => $this->tools === null ? null : count($this->tools->current()),
                 'posts' => $this->posts,
                 'copyScript' => trim(file_get_contents(self::ASSETS.'/copy.js')),
                 'counts' => $this->stackCounts($current),
@@ -116,11 +130,13 @@ final readonly class Site
                 'searchIndex' => SearchIndex::json($this->entries->archived()),
                 'manifestScript' => $this->script('manifest.js'),
             ]),
+        ] + $this->toolsPage() + [
             'privacy/index.html' => $this->page('privacy', 'phplives.dev: privacy', '/privacy/', []),
             'credits/index.html' => $this->page('credits', 'phplives.dev: credits', '/credits/', []),
             'feeds/index.html' => $this->page('feeds', 'phplives.dev: feeds', '/feeds/', [
                 'counts' => $this->stackCounts($this->entries->all()),
                 'topics' => $this->topicCounts($this->entries->all()),
+                'toolsFeed' => $this->tools !== null,
                 'copyScript' => $this->script('copy.js'),
             ]),
             '404.html' => $this->page('not-found', 'phplives.dev: page not found', null, []),
@@ -128,7 +144,41 @@ final readonly class Site
     }
 
     /**
-     * One page for each entry, current or archived.
+     * The Built for PHP page: the tools that shipped in the last 6 months, newest first,
+     * in the same parts as the main page. Older tools keep their own pages only.
+     *
+     * @return array<string, string>
+     */
+    private function toolsPage(): array
+    {
+        if ($this->tools === null) {
+            return [];
+        }
+
+        $current = $this->tools->current();
+        $featured = Bundles::featured($current, $this->today);
+        $rest = array_values(array_filter($current, fn (Entry $e) => ! in_array($e, $featured, true)));
+        [$latestTitle, $latestNote] = $this->latestHead($current, count($featured));
+
+        return [
+            ltrim(self::TOOLS_PATH, '/').'index.html' => $this->page('built-for-php', 'Built for PHP | phplives.dev', self::TOOLS_PATH, [
+                'entries' => $current,
+                'featured' => $featured,
+                'latestTitle' => $latestTitle,
+                'latestNote' => $latestNote,
+                'bundles' => Bundles::group($rest, $this->today),
+                'cutoff' => Format::date(Entries::cutoff($this->today)),
+                'languages' => $this->languageSummary($current),
+                'weekScript' => $this->script('week.js'),
+            ], [
+                'description' => 'Tools that run, build or check PHP code, written in another language. Each one shipped in the last 6 months and links to its own source.',
+                'toolsFeed' => true,
+            ]),
+        ];
+    }
+
+    /**
+     * One page for each entry, current or archived, and one for each tool.
      *
      * @return array<string, string>
      */
@@ -138,23 +188,40 @@ final readonly class Site
             return [];
         }
 
+        return $this->listPages($this->entries) + ($this->tools === null ? [] : $this->listPages($this->tools));
+    }
+
+    /**
+     * The entry pages of one list. A tool's neighbours are tools, and it has no archive.
+     *
+     * @return array<string, string>
+     */
+    private function listPages(Entries $list): array
+    {
         $pages = [];
-        $all = $this->entries->all();
-        $newest = $this->entries->current()[0] ?? null;
-        $archived = $this->entries->archived();
+        $all = $list->all();
+        $tools = $list === $this->tools;
+        $newest = $tools ? null : ($list->current()[0] ?? null);
+        $archived = $tools ? [] : $list->archived();
         // A topic tag links to the main page filtered by it, when that filter has it.
-        $filterTopics = array_keys($this->topicCounts($this->entries->current()));
+        $filterTopics = $tools ? [] : array_keys($this->topicCounts($list->current()));
 
         foreach ($all as $index => $entry) {
+            $isArchived = in_array($entry, $archived, true);
             $pages[ltrim(self::entryPath($entry), '/').'index.html'] = $this->page(
                 'entry-page',
-                "{$entry->name}: shipped with PHP | phplives.dev",
+                self::shareTitle($entry).' | phplives.dev',
                 self::entryPath($entry),
                 [
                     'entry' => $entry,
                     'newest' => $entry === $newest,
-                    'archived' => in_array($entry, $archived, true),
-                    'archivedOn' => in_array($entry, $archived, true) ? Entries::archivedOn($entry->shipped) : null,
+                    'archived' => $isArchived,
+                    'archivedOn' => $isArchived ? Entries::archivedOn($entry->shipped) : null,
+                    'back' => match (true) {
+                        $tools => [self::TOOLS_PATH, 'Back to Built for PHP'],
+                        $isArchived => ['/archive/', 'Back to the archive'],
+                        default => ['/', 'Back to the manifest'],
+                    },
                     'before' => $all[$index + 1] ?? null,
                     'after' => $all[$index - 1] ?? null,
                     'url' => self::URL.self::entryPath($entry),
@@ -167,12 +234,31 @@ final readonly class Site
                     'filterTopics' => $filterTopics,
                 ],
                 ['description' => $entry->sentence, 'markdown' => Markdown::entryPath($entry), 'shareTitle' => self::shareTitle($entry)]
-                    + (in_array($entry, $archived, true) ? ['section' => '/archive/'] : [])
+                    + ($tools ? ['section' => self::TOOLS_PATH] : [])
+                    + ($isArchived ? ['section' => '/archive/'] : [])
                     + ($this->shareCards ? ['image' => ShareCard::url($entry), 'imageAlt' => ShareCard::alt($entry)] : []),
             );
         }
 
         return $pages;
+    }
+
+    /**
+     * True when the Built for PHP page is on. See MIN_TOOLS.
+     */
+    public function hasToolsPage(): bool
+    {
+        return $this->tools !== null;
+    }
+
+    /**
+     * Every entry with its own page and files: the entries, then the tools.
+     *
+     * @return list<Entry>
+     */
+    private function everyEntry(): array
+    {
+        return [...$this->entries->all(), ...($this->tools?->all() ?? [])];
     }
 
     /**
@@ -203,7 +289,7 @@ final readonly class Site
         $files = $this->pages() + [
             'robots.txt' => $this->robots(),
             'sitemap.xml' => $this->sitemap(),
-            'llms.txt' => Markdown::llms($this->entries),
+            'llms.txt' => Markdown::llms($this->entries, $this->tools),
         ];
 
         $feed = new Feed($this->entries->all(), $this->today, $this->entryPages);
@@ -217,7 +303,12 @@ final readonly class Site
             $files["feed/topic/{$topic}.xml"] = $feed->xml("/feed/topic/{$topic}.xml", topic: $topic);
         }
 
-        foreach ($this->entries->all() as $entry) {
+        if ($this->tools !== null) {
+            $files[ltrim(self::TOOLS_PATH, '/').'feed.xml'] = (new Feed($this->tools->all(), $this->today, $this->entryPages, tools: true))
+                ->xml(self::TOOLS_PATH.'feed.xml');
+        }
+
+        foreach ($this->everyEntry() as $entry) {
             $files[ltrim(Markdown::entryPath($entry), '/')] = Markdown::entry($entry);
 
             if ($this->entryPages) {
@@ -225,7 +316,7 @@ final readonly class Site
             }
         }
 
-        return $files + ['_headers' => self::headers()];
+        return $files + ['_headers' => $this->headers()];
     }
 
     /**
@@ -307,7 +398,7 @@ final readonly class Site
         }
 
         if ($this->qrPng) {
-            foreach ($this->entries->all() as $entry) {
+            foreach ($this->everyEntry() as $entry) {
                 file_put_contents(rtrim($outDir, '/').QrCode::pngPath($entry), QrCode::png($entry));
             }
         }
@@ -320,7 +411,7 @@ final readonly class Site
     {
         $card = new ShareCard();
 
-        foreach ($this->entries->all() as $entry) {
+        foreach ($this->everyEntry() as $entry) {
             file_put_contents(rtrim($outDir, '/').ShareCard::path($entry), $card->png($entry));
         }
     }
@@ -358,8 +449,18 @@ final readonly class Site
             ['/feeds/', null],
         ];
 
+        if ($this->tools !== null) {
+            $toolDates = [];
+
+            foreach ($this->tools->all() as $tool) {
+                array_push($toolDates, $tool->added, $tool->checked);
+            }
+
+            array_splice($urls, 2, 0, [[self::TOOLS_PATH, max($toolDates)]]);
+        }
+
         if ($this->entryPages) {
-            foreach ($this->entries->all() as $entry) {
+            foreach ($this->everyEntry() as $entry) {
                 $urls[] = [self::entryPath($entry), $entry->checked];
             }
         }
@@ -393,17 +494,19 @@ final readonly class Site
      * XML. The feeds are Atom. The splat in /feed/* also matches the topic feeds in
      * /feed/topic/.
      */
-    private static function headers(): string
+    private function headers(): string
     {
         $atom = '  Content-Type: application/atom+xml; charset=utf-8';
 
-        return "/feed.xml\n{$atom}\n/feed/*\n{$atom}\n";
+        return "/feed.xml\n{$atom}\n/feed/*\n{$atom}\n"
+            .($this->tools === null ? '' : self::TOOLS_PATH."feed.xml\n{$atom}\n");
     }
 
     /**
      * @param  string|null  $path  The page's own address. Null for the page that answers missing addresses.
-     * @param  array{description?: string, markdown?: string, shareTitle?: string, image?: string, imageAlt?: string}  $head
-     *         The page's own description, its Markdown copy, its title on share cards, and its own share card with its text.
+     * @param  array{description?: string, markdown?: string, shareTitle?: string, image?: string, imageAlt?: string, section?: string, toolsFeed?: bool}  $head
+     *         The page's own description, its Markdown copy, its title on share cards, its own share card with its text,
+     *         the nav item it sits under, and whether it links to the Built for PHP feed.
      */
     private function page(string $template, string $title, ?string $path, array $vars, array $head = []): string
     {
@@ -413,6 +516,8 @@ final readonly class Site
             'shareTitle' => null,
             'image' => null,
             'imageAlt' => null,
+            'toolsFeed' => false,
+            'toolsPage' => $this->tools !== null,
             'title' => $title,
             'path' => $path,
             'section' => $path,
@@ -428,7 +533,7 @@ final readonly class Site
      */
     private static function shareTitle(Entry $entry): string
     {
-        return "{$entry->name}: shipped with PHP";
+        return $entry->isTool() ? "{$entry->name}: built for PHP" : "{$entry->name}: shipped with PHP";
     }
 
     /**
@@ -534,11 +639,12 @@ final readonly class Site
 
     /**
      * The number on an entry's label: its ship date, then its place among all
-     * entries in the order they shipped.
+     * entries in the order they shipped. A tool's place is among the tools.
      */
     public function trackingNumber(Entry $entry): string
     {
-        $oldestFirst = array_reverse($this->entries->all());
+        $list = $entry->isTool() && $this->tools !== null ? $this->tools : $this->entries;
+        $oldestFirst = array_reverse($list->all());
         $position = array_search($entry, $oldestFirst, true) + 1;
 
         return $entry->shipped->format('Ymd').str_pad((string) $position, 2, '0', STR_PAD_LEFT);
@@ -563,5 +669,19 @@ final readonly class Site
         }
 
         return $counts;
+    }
+
+    /**
+     * The languages on the Built for PHP slip, such as "2 Go, 1 Rust": most common
+     * first, then by name.
+     *
+     * @param  list<Entry>  $tools
+     */
+    private function languageSummary(array $tools): string
+    {
+        $counts = array_count_values(array_map(fn (Entry $e) => Format::languageLabel($e->language), $tools));
+        uksort($counts, fn (string $a, string $b) => [$counts[$b], $a] <=> [$counts[$a], $b]);
+
+        return implode(', ', array_map(fn (string $label, int $n) => "{$n} {$label}", array_keys($counts), $counts));
     }
 }

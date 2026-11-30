@@ -16,7 +16,7 @@ final class Markdown
      * The site's summary for language models, in the llms.txt format (llmstxt.org).
      * The rules for what qualifies come from CONTRIBUTING.md.
      */
-    public static function llms(Entries $entries): string
+    public static function llms(Entries $entries, ?Entries $tools = null): string
     {
         $text = <<<'MD'
             # phplives.dev
@@ -42,6 +42,12 @@ final class Markdown
 
         if ($entries->archived() !== []) {
             $text .= "\n## Archive\n\n".self::list($entries->archived());
+        }
+
+        if ($tools !== null) {
+            $text .= "\n## Built for PHP\n\n"
+                ."Tools that run, build or check PHP code, written in another language. Each one shipped in the last 6 months. The list is at ".Site::URL.Site::TOOLS_PATH."\n\n"
+                .self::list($tools->current());
         }
 
         return $text."\n## Optional\n\n"
@@ -72,7 +78,7 @@ final class Markdown
             .($entry->docs === null ? '' : '- Docs: '.self::link(Format::linkText($entry->docs), $entry->docs)."\n")
             .($entry->package === null ? '' : '- Install: `composer require '.$entry->package."`\n")
             .($entry->licence === null ? '' : '- Licence: '.$entry->licence."\n")
-            .'- Stack: '.Format::stackLabel($entry->stack)."\n"
+            .'- '.Format::routeCaption($entry).': '.Format::routeLabel($entry)."\n"
             .($entry->topics === [] ? '' : '- Topics: '.self::topics($entry)."\n")
             .'- Checked: '.Format::date($entry->checked)."\n"
             .'- Added: '.Format::date($entry->added)."\n\n"

@@ -122,7 +122,7 @@ final class ShareCard
      */
     public static function url(Entry $entry): string
     {
-        $shown = implode("\n", [self::VERSION, $entry->name, self::makers($entry), Format::date($entry->shipped), $entry->stack]);
+        $shown = implode("\n", [self::VERSION, $entry->name, self::makers($entry), Format::date($entry->shipped), $entry->stack ?? $entry->language]);
 
         return Site::URL.self::path($entry).'?v='.substr(sha1($shown), 0, 8);
     }
@@ -184,7 +184,7 @@ final class ShareCard
         // FROM, with the route code on the right.
         $c->text(self::BOLD_FONT, 13, $x + $pad, $y + 34, 'FROM', self::PRINT_GREY, 0.09);
         $c->text(self::BOLD_FONT, $layout['makers']['size'], $x + $pad, $y + 80, $layout['makers']['text'], self::PRINT_BLACK);
-        $this->route($c, $x + $w - $pad - self::ROUTE_W, $y + 16, self::ROUTE_W, self::FROM_H - 32, Format::stackCode($entry->stack), Format::stackLabel($entry->stack));
+        $this->route($c, $x + $w - $pad - self::ROUTE_W, $y + 16, self::ROUTE_W, self::FROM_H - 32, Format::routeCode($entry), Format::routeLabel($entry));
         $top = $y + self::FROM_H;
         $c->rule($x, $top, $w, self::RULE, self::PRINT_BLACK);
         $top += self::RULE;
@@ -224,6 +224,7 @@ final class ShareCard
 
     /**
      * The route code block: the stack code in white on black, the stack's name below it.
+     * A tool's card shows its language there.
      */
     private function route(ShareCanvas $c, float $x, float $y, float $w, float $h, string $code, string $label): void
     {
