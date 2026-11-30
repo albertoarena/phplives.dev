@@ -3,7 +3,7 @@
 return [
     'name' => 'PHPantom 1.0',
     'sentence' => 'The 1.0 release of PHPantom, a fast, lightweight PHP language server written in Rust.',
-    'details' => 'Version 1.0 adds support for Symfony, Doctrine, Drupal, WordPress, Yii 3 and Tempest. Twig templates now work in any project. Settings and diagnostic names follow one naming scheme, and the old names still work with a warning.',
+    'details' => 'Version 1.0 adds support for Symfony, Doctrine, Drupal, WordPress, Yii 3 and Tempest. Twig templates now work in any project. Settings and diagnostic names now follow one naming scheme. The old names still work, with a warning.',
     'makers' => [
         ['name' => 'Anders Jenbo', 'github' => 'AJenbo'],
     ],

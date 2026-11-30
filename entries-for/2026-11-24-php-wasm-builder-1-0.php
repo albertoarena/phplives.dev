@@ -3,7 +3,7 @@
 return [
     'name' => 'PHP WASM Builder 1.0',
     'sentence' => 'Builds PHP as WebAssembly, for the browser and for Node, with the PHP version and the extensions you ask for.',
-    'details' => 'The builder was created by Derick Rethans, for The PHP Foundation. From 1.0, a minor or a patch version does not break what its backward compatibility page covers. Version 1.0 also changes how php.request() answers errors and folders.',
+    'details' => 'The builder was created by Derick Rethans, for The PHP Foundation. From 1.0, a minor or a patch version does not break what its backward compatibility page covers. Version 1.0 also changes how php.request() answers errors and directories.',
     'makers' => [
         ['name' => 'Grégoire Pineau', 'github' => 'lyrixx'],
         ['name' => 'Derick Rethans', 'github' => 'derickr'],

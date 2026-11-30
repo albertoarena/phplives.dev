@@ -3,7 +3,7 @@
 return [
     'name' => 'RoadRunner 3.0',
     'sentence' => 'A new major version of RoadRunner, the PHP application server and process manager written in Go.',
-    'details' => 'RoadRunner 3.0 has a new Go module path, and the plugin API now lives in separate repositories. You can set the mode, owner and group of Unix sockets. Worker scaling changes, and the RPC codecs no longer include MessagePack.',
+    'details' => 'RoadRunner 3.0 has a new Go module path. The plugin API now lives in separate repositories. You can set the mode, owner and group of Unix sockets. Worker scaling changes. The RPC codecs no longer include MessagePack.',
     'makers' => [
         ['name' => 'Spiral Scout'],
     ],
