@@ -2,7 +2,7 @@
 
 return [
     'name' => 'PHPantom 1.0',
-    'sentence' => 'The 1.0 release of PHPantom, a fast, lightweight PHP language server written in Rust.',
+    'sentence' => 'The 1.0 release of PHPantom, a PHP language server written in Rust.',
     'details' => 'Version 1.0 adds support for Symfony, Doctrine, Drupal, WordPress, Yii 3 and Tempest. Twig templates now work in any project. Settings and diagnostic names now follow one naming scheme. The old names still work, with a warning.',
     'makers' => [
         ['name' => 'Anders Jenbo', 'github' => 'AJenbo'],
@@ -17,7 +17,7 @@ return [
     'licence' => 'MIT',
     'language' => 'rust',
     'topics' => ['devtools'],
-    'devnull' => 'Built for PHP: PHPantom 1.0. The 1.0 release of PHPantom, a fast, lightweight PHP language server written in Rust. https://github.com/PHPantom-dev/phpantom_lsp'
+    'devnull' => 'Built for PHP: PHPantom 1.0. The 1.0 release of PHPantom, a PHP language server written in Rust. https://github.com/PHPantom-dev/phpantom_lsp'
         ."\n\n".'See more at https://phplives.dev/built-for-php/',
     'checked' => '2026-11-30',
     'added' => '2026-11-30',
