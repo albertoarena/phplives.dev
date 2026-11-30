@@ -30,6 +30,9 @@ final readonly class Site
 
     public const string URL = 'https://phplives.dev';
 
+    /** The Built for PHP page: tools for PHP, written in another language. */
+    public const string TOOLS_PATH = '/built-for-php/';
+
     /**
      * The switch for entry pages. When it is on, each entry has its own page, the
      * sitemap lists each one, the feed links to it, and the lists link to it.
@@ -230,7 +233,7 @@ final readonly class Site
      */
     public static function entryPath(Entry $entry): string
     {
-        return "/entries/{$entry->slug}/";
+        return $entry->isTool() ? self::TOOLS_PATH."{$entry->slug}/" : "/entries/{$entry->slug}/";
     }
 
     /**

@@ -96,7 +96,7 @@ final class Markdown
      */
     public static function entryPath(Entry $entry): string
     {
-        return "/entries/{$entry->slug}.md";
+        return $entry->isTool() ? Site::TOOLS_PATH."{$entry->slug}.md" : "/entries/{$entry->slug}.md";
     }
 
     /**

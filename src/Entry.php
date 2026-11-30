@@ -7,7 +7,8 @@ namespace PhpLives;
 use DateTimeImmutable;
 
 /**
- * One shipped project, read from an entry file in entries/.
+ * One shipped project, read from an entry file in entries/. A tool of the Built for
+ * PHP list, read from entries-for/, has a language in place of a stack.
  */
 final readonly class Entry
 {
@@ -19,6 +20,8 @@ final readonly class Entry
      * @param  string|null  $licence  A short SPDX licence id, such as MIT.
      * @param  string|null  $docs  The link to the project's docs.
      * @param  list<string>  $topics  What the project is for, from EntryValidator::TOPICS.
+     * @param  string|null  $stack  The stack, from EntryValidator::STACKS. Null for a tool.
+     * @param  string|null  $language  A tool's language, from EntryValidator::LANGUAGES. Null for an entry.
      */
     public function __construct(
         public string $slug,
@@ -29,7 +32,7 @@ final readonly class Entry
         public string $proofKind,
         public string $proofUrl,
         public string $source,
-        public string $stack,
+        public ?string $stack,
         public string $devnull,
         public DateTimeImmutable $checked,
         public DateTimeImmutable $added,
@@ -38,7 +41,16 @@ final readonly class Entry
         public ?string $licence = null,
         public ?string $docs = null,
         public array $topics = [],
+        public ?string $language = null,
     ) {}
+
+    /**
+     * True for a tool of the Built for PHP list: written in another language.
+     */
+    public function isTool(): bool
+    {
+        return $this->language !== null;
+    }
 
     /**
      * Builds an entry from an array that EntryValidator has already accepted.
@@ -57,7 +69,7 @@ final readonly class Entry
             proofKind: $data['proof']['kind'],
             proofUrl: $data['proof']['url'],
             source: $data['source'],
-            stack: $data['stack'],
+            stack: $data['stack'] ?? null,
             devnull: trim($data['devnull']),
             checked: new DateTimeImmutable($data['checked']),
             added: new DateTimeImmutable($data['added']),
@@ -66,6 +78,7 @@ final readonly class Entry
             licence: $data['licence'] ?? null,
             docs: $data['docs'] ?? null,
             topics: $data['topics'] ?? [],
+            language: $data['language'] ?? null,
         );
     }
 }
