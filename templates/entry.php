@@ -12,6 +12,7 @@
  * @var bool|null $newest On the entry page: true when this is the newest parcel.
  * @var bool|null $archived On the entry page: true when the entry is in the archive. Its label gets the archive strip.
  * @var string|null $newestSlug On the main page: the slug of the newest parcel. Without it, the first label is the newest.
+ * @var bool|null $marksNewest False on the Built for PHP page: no label is the newest parcel there.
  * @var \PhpLives\QrCode|null $qr On the entry page: the QR code of the page, beside the barcode.
  */
 use PhpLives\Format;
@@ -20,10 +21,10 @@ $id = $e($entry->slug);
 $tid = $site->trackingNumber($entry);
 $x = 0;
 $own = $onEntryPage ?? false;
-$isNewest = $own ? ($newest ?? false) : (isset($newestSlug) ? $entry->slug === $newestSlug : $i === 0);
+$isNewest = ($marksNewest ?? true) && ($own ? ($newest ?? false) : (isset($newestSlug) ? $entry->slug === $newestSlug : $i === 0));
 $heading = $own ? 'h1' : (in_array($heading ?? null, ['h2', 'h3', 'h4'], true) ? $heading : 'h3');
 ?>
-        <article class="lab<?= $isNewest ? ' newest' : '' ?>" style="--i: <?= $i ?>" data-stack="<?= $e($entry->stack) ?>" data-topics="<?= $e(implode(' ', $entry->topics)) ?>" data-slug="<?= $e($entry->slug) ?>" aria-labelledby="t-<?= $id ?>">
+        <article class="lab<?= $isNewest ? ' newest' : '' ?>" style="--i: <?= $i ?>" data-stack="<?= $e($entry->stack ?? $entry->language) ?>" data-topics="<?= $e(implode(' ', $entry->topics)) ?>" data-slug="<?= $e($entry->slug) ?>" aria-labelledby="t-<?= $id ?>">
           <div class="blk from">
 <?php if ($isNewest): ?>
             <div class="lab-new">Newest parcel</div>
@@ -49,9 +50,9 @@ $heading = $own ? 'h1' : (in_array($heading ?? null, ['h2', 'h3', 'h4'], true) ?
 <?php endforeach ?>
               </ul>
             </div>
-            <div class="route" aria-label="Stack: <?= $e(Format::stackLabel($entry->stack)) ?>">
-              <b aria-hidden="true"><?= $e(Format::stackCode($entry->stack)) ?></b>
-              <span><?= $e(Format::stackLabel($entry->stack)) ?></span>
+            <div class="route" aria-label="<?= $e(Format::routeCaption($entry)) ?>: <?= $e(Format::routeLabel($entry)) ?>">
+              <b aria-hidden="true"><?= $e(Format::routeCode($entry)) ?></b>
+              <span><?= $e(Format::routeLabel($entry)) ?></span>
             </div>
           </div>
           <div class="blk contents">

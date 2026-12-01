@@ -183,3 +183,44 @@ it('keeps the card fonts out of the site', function () {
         ->and($this->tmp.'/dist/fonts/card')->not->toBeDirectory()
         ->and(glob($this->tmp.'/dist/fonts/*.ttf'))->toBe([]);
 });
+
+it('builds the Built for PHP page from the entries-for folder next to the entries', function () {
+    writeEntry($this->tmp.'/entries', '2026-09-01-pest-5.php', ['makers' => [['name' => 'Brent Roose', 'github' => 'brendt']]]);
+    mkdir($this->tmp.'/entries-for');
+
+    foreach (['01', '02', '03', '04', '05'] as $day) {
+        writeTool($this->tmp.'/entries-for', "2026-09-{$day}-tool-{$day}.php", ['makers' => [['name' => 'Nuno Maduro', 'github' => 'nunomaduro']]]);
+    }
+
+    [$status, $output] = build($this->tmp, FakeDevNull::url());
+
+    expect($status)->toBe(0)
+        ->and($output)->toContain('Built for PHP: 5 tools. The page is on.')
+        ->and($output)->toContain('/dev/null: 1 of 2 makers have a profile.')
+        ->and($this->tmp.'/dist/built-for-php/index.html')->toBeFile()
+        ->and($this->tmp.'/dist/built-for-php/tool-01/index.html')->toBeFile()
+        ->and(! ShareCard::available() || is_file($this->tmp.'/dist/built-for-php/card.png'))->toBeTrue()
+        ->and(file_get_contents($this->tmp.'/dist/built-for-php/tool-01/index.html'))->toContain('href="https://dev-null.sh/@nunomaduro"');
+});
+
+it('takes the tools from --entries-for, and keeps the page off below 5', function () {
+    writeEntry($this->tmp.'/entries', '2026-09-01-pest-5.php');
+    mkdir($this->tmp.'/tools');
+    writeTool($this->tmp.'/tools', '2026-09-01-tool.php');
+
+    [$status, $output] = build($this->tmp, options: ["--entries-for={$this->tmp}/tools"]);
+
+    expect($status)->toBe(0)
+        ->and($output)->toContain('Built for PHP: 1 tool. The page needs 5, so it is off.')
+        ->and($this->tmp.'/dist/built-for-php')->not->toBeDirectory();
+});
+
+it('fails and lists the problems when a tool is not valid', function () {
+    writeEntry($this->tmp.'/entries', '2026-09-01-pest-5.php');
+    mkdir($this->tmp.'/entries-for');
+    writeTool($this->tmp.'/entries-for', '2026-09-01-tool.php', ['stack' => 'php']);
+
+    [$status, $output] = build($this->tmp);
+
+    expect($status)->toBe(1)->and($output)->toContain('Unknown field: stack.');
+});

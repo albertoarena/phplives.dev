@@ -34,6 +34,8 @@ final readonly class LinkCheck
 
     /**
      * The links the site shows for an entry, and the links in its /dev/null post.
+     * A link to phplives.dev itself is left out: the same build makes that page,
+     * so it may not be live yet when a pull request adds it.
      *
      * @return list<string>
      */
@@ -58,7 +60,11 @@ final readonly class LinkCheck
         preg_match_all('#https?://[^\s<>"\'()]+#', $entry->devnull, $matches);
 
         foreach ($matches[0] as $url) {
-            $links[] = rtrim($url, '.,;:!?');
+            $url = rtrim($url, '.,;:!?');
+
+            if (! preg_match('#^https?://phplives\.dev(?:/|$)#', $url)) {
+                $links[] = $url;
+            }
         }
 
         return array_values(array_unique($links));

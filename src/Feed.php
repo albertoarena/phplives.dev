@@ -18,14 +18,19 @@ final readonly class Feed
     /** The category scheme of a topic, so a reader can tell topics from the stack. */
     public const string TOPIC_SCHEME = Site::URL.'/#topic';
 
+    /** The category scheme of a tool's language, on the Built for PHP feed. */
+    public const string LANGUAGE_SCHEME = Site::URL.Site::TOOLS_PATH.'#language';
+
     /**
      * @param  list<Entry>  $entries  Every entry the feed can show, in any order.
      * @param  bool  $entryPages  True when the site has a page for each entry. Feed entries then link to it.
+     * @param  bool  $tools  True for the feed of the Built for PHP page. Its entries are tools.
      */
     public function __construct(
         private array $entries,
         private DateTimeImmutable $today,
         private bool $entryPages,
+        private bool $tools = false,
     ) {}
 
     /**
@@ -33,7 +38,7 @@ final readonly class Feed
      */
     public static function entryId(Entry $entry): string
     {
-        return "tag:phplives.dev,2026:{$entry->slug}";
+        return $entry->isTool() ? "tag:phplives.dev,2026:built-for-php/{$entry->slug}" : "tag:phplives.dev,2026:{$entry->slug}";
     }
 
     /**
@@ -47,11 +52,13 @@ final readonly class Feed
         $title = match (true) {
             $stack !== null => Format::stackLabel($stack),
             $topic !== null => Format::topicLabel($topic),
+            $this->tools => 'Built for PHP',
             default => null,
         };
         $id = match (true) {
             $stack !== null => "/{$stack}",
             $topic !== null => "/topic/{$topic}",
+            $this->tools => '/built-for-php',
             default => '',
         };
 
@@ -66,7 +73,7 @@ final readonly class Feed
         $xml->writeElement('id', 'tag:phplives.dev,2026:feed'.$id);
         $xml->writeElement('updated', self::time($entries === [] ? $this->today : $entries[0]->added));
         self::link($xml, 'self', Site::URL.$path, 'application/atom+xml');
-        self::link($xml, 'alternate', Site::URL.'/', 'text/html');
+        self::link($xml, 'alternate', Site::URL.($this->tools ? Site::TOOLS_PATH : '/'), 'text/html');
 
         foreach ($entries as $entry) {
             $this->entry($xml, $entry);
@@ -98,7 +105,7 @@ final readonly class Feed
         $xml->writeElement('published', self::time($entry->added));
         $xml->writeElement('updated', self::time($entry->added));
         self::link($xml, 'alternate', $this->entryPages ? Site::URL.Site::entryPath($entry) : $entry->source);
-        $xml->writeElement('summary', "{$entry->sentence} Shipped ".Format::date($entry->shipped).'. Stack: '.Format::stackLabel($entry->stack).'.');
+        $xml->writeElement('summary', "{$entry->sentence} Shipped ".Format::date($entry->shipped).'. '.Format::routeCaption($entry).': '.Format::routeLabel($entry).'.');
         $xml->startElement('content');
         $xml->writeAttribute('type', 'html');
         $xml->text($this->content($entry));
@@ -116,8 +123,13 @@ final readonly class Feed
         }
 
         $xml->startElement('category');
-        $xml->writeAttribute('term', $entry->stack);
-        $xml->writeAttribute('label', Format::stackLabel($entry->stack));
+        $xml->writeAttribute('term', $entry->stack ?? $entry->language);
+
+        if ($entry->isTool()) {
+            $xml->writeAttribute('scheme', self::LANGUAGE_SCHEME);
+        }
+
+        $xml->writeAttribute('label', Format::routeLabel($entry));
         $xml->endElement();
 
         foreach ($entry->topics as $topic) {
@@ -146,7 +158,7 @@ final readonly class Feed
 
         return '<p>'.$e($entry->sentence).'</p>'
             .($entry->details === null ? '' : '<p>'.$e($entry->details).'</p>')
-            .'<p>Made by '.$credit.'. Shipped '.Format::date($entry->shipped).'. Stack: '.$e(Format::stackLabel($entry->stack)).'.</p>'
+            .'<p>Made by '.$credit.'. Shipped '.Format::date($entry->shipped).'. '.Format::routeCaption($entry).': '.$e(Format::routeLabel($entry)).'.</p>'
             .($entry->package === null ? '' : '<p>Install: <code>composer require '.$e($entry->package).'</code></p>')
             .'<p>'.$links.'</p>';
     }

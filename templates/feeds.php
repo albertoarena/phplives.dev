@@ -6,6 +6,7 @@
  * @var callable $e
  * @var array<string, int> $counts Entries per stack, most common first.
  * @var array<string, int> $topics Entries per topic with a feed, most common first.
+ * @var bool $toolsFeed True when the Built for PHP page is on. Its feed then shows after the main feed.
  * @var string $copyScript
  */
 use PhpLives\Feed;
@@ -13,7 +14,10 @@ use PhpLives\Format;
 use PhpLives\Site;
 
 $groups = [
-    '' => [['name' => 'Every entry', 'code' => null, 'path' => '/feed.xml', 'use' => 'The '.Feed::MAX_ENTRIES.' newest entries, in the order they were added to the site.']],
+    '' => [
+        ['name' => 'Every entry', 'code' => null, 'path' => '/feed.xml', 'use' => 'The '.Feed::MAX_ENTRIES.' newest entries, in the order they were added to the site.'],
+        ...($toolsFeed ? [['name' => 'Built for PHP', 'code' => null, 'path' => '/built-for-php/feed.xml', 'use' => 'The newest tools for PHP that are written in another language, in the order they were added.']] : []),
+    ],
     'By stack' => [],
     'By topic' => [],
 ];

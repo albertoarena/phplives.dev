@@ -10,6 +10,7 @@
  * @var bool $newest True when this is the newest parcel.
  * @var bool $archived True when the entry is in the archive.
  * @var \DateTimeImmutable|null $archivedOn The day it moved to the archive, or null while it is current.
+ * @var array{0: string, 1: string} $back Where the back link goes, and its text.
  * @var \PhpLives\Entry|null $before The parcel shipped just before this one.
  * @var \PhpLives\Entry|null $after The parcel shipped just after this one.
  * @var string $url The page's own address.
@@ -29,7 +30,7 @@ $i = 0;
 $onEntryPage = true;
 ?>
   <div class="wrap">
-    <p class="back"><a href="<?= $archived ? '/archive/' : '/' ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><?= $archived ? 'Back to the archive' : 'Back to the manifest' ?></a></p>
+    <p class="back"><a href="<?= $e($back[0]) ?>"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><?= $e($back[1]) ?></a></p>
   </div>
   <div class="depot">
     <div class="shelf">
@@ -71,6 +72,9 @@ $onEntryPage = true;
           <div><dt>Source</dt><dd><a class="dk-link mono" href="<?= $e($entry->source) ?>"><?= $e(Format::linkText($entry->source)) ?><?= $arrowOut ?></a></dd></div>
 <?php if ($entry->docs !== null): ?>
           <div><dt>Docs</dt><dd><a class="dk-link mono" href="<?= $e($entry->docs) ?>"><?= $e(Format::linkText($entry->docs)) ?><?= $arrowOut ?></a></dd></div>
+<?php endif ?>
+<?php if ($entry->isTool()): ?>
+          <div><dt>Written in</dt><dd><?= $e(Format::languageLabel($entry->language)) ?></dd></div>
 <?php endif ?>
 <?php if ($entry->licence !== null): ?>
           <div><dt>Licence</dt><dd class="dk-licence mono"><?= $e($entry->licence) ?></dd></div>
@@ -143,7 +147,7 @@ $onEntryPage = true;
           <span class="nstub-body">
             <span class="nstub-cap"><?php if ($rel === 'prev'): ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg><?php endif ?><?= $rel === 'prev' ? 'Shipped before' : 'Shipped after' ?><?php if ($rel === 'next'): ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg><?php endif ?></span>
             <span class="nstub-name"><?= $e($other->name) ?></span>
-            <span class="nstub-meta"><span class="nstub-date mono"><?= $e(Format::date($other->shipped)) ?></span><span class="nstub-code" aria-label="Stack: <?= $e(Format::stackLabel($other->stack)) ?>"><?= $e(Format::stackCode($other->stack)) ?></span></span>
+            <span class="nstub-meta"><span class="nstub-date mono"><?= $e(Format::date($other->shipped)) ?></span><span class="nstub-code" aria-label="<?= $e(Format::routeCaption($other)) ?>: <?= $e(Format::routeLabel($other)) ?>"><?= $e(Format::routeCode($other)) ?></span></span>
             <span class="nstub-tid mono"><?= $e($tid) ?></span>
           </span>
         </a>

@@ -18,11 +18,11 @@ $id = ($idPrefix ?? 's-').$e($entry->slug);
 $link = $site->entryLink($entry);
 $isNewest = $entry->slug === ($newestSlug ?? null);
 ?>
-            <article class="stub<?= $isNewest ? ' newest' : '' ?>" style="--j: <?= min($j, 11) ?>" data-stack="<?= $e($entry->stack) ?>" data-topics="<?= $e(implode(' ', $entry->topics)) ?>" data-slug="<?= $e($entry->slug) ?>"<?= ($mapStub ?? false) ? ' data-map-stub' : '' ?><?= ($weekStub ?? false) ? ' data-map-this-week' : '' ?> aria-labelledby="<?= $id ?>">
+            <article class="stub<?= $isNewest ? ' newest' : '' ?>" style="--j: <?= min($j, 11) ?>" data-stack="<?= $e($entry->stack ?? $entry->language) ?>" data-topics="<?= $e(implode(' ', $entry->topics)) ?>" data-slug="<?= $e($entry->slug) ?>"<?= ($mapStub ?? false) ? ' data-map-stub' : '' ?><?= ($weekStub ?? false) ? ' data-map-this-week' : '' ?> aria-labelledby="<?= $id ?>">
               <div class="stub-paper">
                 <div class="stub-top">
                   <h4 id="<?= $id ?>"><?= $e($entry->name) ?></h4>
-                  <div class="route" aria-label="Stack: <?= $e(Format::stackLabel($entry->stack)) ?>"><b aria-hidden="true"><?= $e(Format::stackCode($entry->stack)) ?></b></div>
+                  <div class="route" aria-label="<?= $e(Format::routeCaption($entry)) ?>: <?= $e(Format::routeLabel($entry)) ?>"><b aria-hidden="true"><?= $e(Format::routeCode($entry)) ?></b></div>
                 </div>
 <?php if ($isNewest): ?>
                 <span class="new-tag">Newest</span>

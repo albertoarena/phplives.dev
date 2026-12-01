@@ -4,10 +4,12 @@
 /**
  * Checks that every link in some entry files still works.
  *
- *   bin/check-links [--entries=entries] [--today=YYYY-MM-DD] [--wait=5]
- *                   [--state=warnings.json] [--annotate] [entries/file.php ...]
+ *   bin/check-links [--entries=entries] [--entries-for=entries-for] [--today=YYYY-MM-DD] [--wait=5]
+ *                   [--state=warnings.json] [--annotate] [entries/file.php entries-for/file.php ...]
  *
- * With no files, it checks every entry. It fails when a link is broken: a
+ * With no files, it checks every entry, and every tool of the Built for PHP list in
+ * --entries-for (by default the entries-for folder next to the entries folder). A
+ * tool's file is given with its folder, as entries-for/file.php. It fails when a link is broken: a
  * missing page, a domain that is gone, a bad certificate. A server error, a rate
  * limit, a 403 or no answer only gives a warning, because it is usually the
  * other site's problem for a while, or a block on scripts. Such a link gets one
@@ -28,17 +30,23 @@ use PhpLives\LinkWarnings;
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
-$options = getopt('', ['entries:', 'today:', 'wait:', 'state:', 'annotate'], $rest) + [
+$options = getopt('', ['entries:', 'entries-for:', 'today:', 'wait:', 'state:', 'annotate'], $rest) + [
     'entries' => "{$root}/entries",
     'today' => 'today',
     'wait' => LinkCheck::RETRY_SECONDS,
 ];
-$files = array_map(basename(...), array_slice($argv, $rest));
+$options['entries-for'] ??= dirname(rtrim($options['entries'], '/')).'/entries-for';
+// Each file is keyed by its folder, so a tool and an entry never mix up.
+$files = array_map(
+    fn (string $file) => (str_starts_with($file, 'entries-for/') ? 'entries-for/' : 'entries/').basename($file),
+    array_slice($argv, $rest),
+);
 
 $today = new DateTimeImmutable($options['today'], new DateTimeZone('UTC'));
 
 try {
     $entries = Entries::load($options['entries'], $today);
+    $tools = is_dir($options['entries-for']) ? Entries::load($options['entries-for'], $today, tools: true) : null;
 } catch (InvalidEntries $e) {
     fwrite(STDERR, $e->getMessage()."\n");
     exit(1);
@@ -46,13 +54,13 @@ try {
 
 $byFile = [];
 
-foreach ($entries->all() as $entry) {
-    $byFile[$entry->shipped->format('Y-m-d')."-{$entry->slug}.php"] = $entry;
+foreach ([...$entries->all(), ...($tools?->all() ?? [])] as $entry) {
+    $byFile[($entry->isTool() ? 'entries-for/' : 'entries/').$entry->shipped->format('Y-m-d')."-{$entry->slug}.php"] = $entry;
 }
 
 if ($missing = array_diff($files, array_keys($byFile))) {
     foreach ($missing as $file) {
-        fwrite(STDERR, "Not an entry file: {$file}\n");
+        fwrite(STDERR, "Not an entry file: ".(str_starts_with($file, 'entries-for/') ? $file : basename($file))."\n");
     }
 
     exit(1);
@@ -70,7 +78,8 @@ $broken = 0;
 $warned = 0;
 
 foreach ($files ? array_intersect_key($byFile, array_flip($files)) : $byFile as $file => $entry) {
-    echo "{$file}\n";
+    // An entry shows as its file name, as it always has. A tool shows with its folder.
+    echo ($entry->isTool() ? $file : basename($file))."\n";
 
     foreach (LinkCheck::links($entry) as $url) {
         $status = $check->status($url);
@@ -90,7 +99,7 @@ foreach ($files ? array_intersect_key($byFile, array_flip($files)) : $byFile as 
             echo "  warning ({$label}) {$url}\n";
 
             if ($annotate) {
-                echo "::warning file=entries/{$file}::".ucfirst($status->code === 0 ? $label : "status {$label}")." from {$url}\n";
+                echo "::warning file={$file}::".ucfirst($status->code === 0 ? $label : "status {$label}")." from {$url}\n";
             }
         }
     }

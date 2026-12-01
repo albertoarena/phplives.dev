@@ -24,11 +24,13 @@ final readonly class Entries
     /**
      * Reads and checks every entry file in a folder.
      *
+     * @param  bool  $tools  True for the Built for PHP list in entries-for/. See EntryValidator.
+     *
      * @throws InvalidEntries when any file has a problem. It lists them all.
      */
-    public static function load(string $dir, DateTimeImmutable $today): self
+    public static function load(string $dir, DateTimeImmutable $today, bool $tools = false): self
     {
-        $validator = new EntryValidator($today);
+        $validator = new EntryValidator($today, $tools);
         $entries = [];
         $slugs = [];
         $errors = [];

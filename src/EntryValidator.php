@@ -25,6 +25,12 @@ final class EntryValidator
 
     public const array STACKS = ['laravel', 'symfony', 'nativephp', 'wordpress', 'php'];
 
+    /**
+     * The languages of the Built for PHP list, in entries-for/. A tool there has a
+     * language in place of a stack. Format::LANGUAGES gives each one its code and label.
+     */
+    public const array LANGUAGES = ['go', 'rust', 'javascript', 'typescript', 'c', 'cpp', 'zig'];
+
     /** What a project is for. Format::TOPICS gives each one its label. */
     public const array TOPICS = [
         'ai', 'mcp', 'testing', 'security', 'devtools', 'self-hosted',
@@ -59,7 +65,25 @@ final class EntryValidator
 
     private const string FILE_NAME = '/^(\d{4}-\d{2}-\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*\.php$/';
 
-    public function __construct(private readonly DateTimeImmutable $today) {}
+    /**
+     * @param  bool  $tools  True for the Built for PHP list: each entry needs a language, and has no stack.
+     */
+    public function __construct(
+        private readonly DateTimeImmutable $today,
+        private readonly bool $tools = false,
+    ) {}
+
+    /**
+     * The fields every entry of this list must have.
+     *
+     * @return list<string>
+     */
+    private function fields(): array
+    {
+        return $this->tools
+            ? array_map(fn (string $field) => $field === 'stack' ? 'language' : $field, self::FIELDS)
+            : self::FIELDS;
+    }
 
     /**
      * @return list<string> One message per problem. Empty when the entry is valid.
@@ -68,13 +92,13 @@ final class EntryValidator
     {
         $errors = [];
 
-        foreach (self::FIELDS as $field) {
+        foreach ($this->fields() as $field) {
             if (! array_key_exists($field, $entry)) {
                 $errors[] = "Missing field: {$field}.";
             }
         }
 
-        foreach (array_diff(array_keys($entry), self::FIELDS, self::OPTIONAL_FIELDS) as $field) {
+        foreach (array_diff(array_keys($entry), $this->fields(), self::OPTIONAL_FIELDS) as $field) {
             $errors[] = "Unknown field: {$field}.";
         }
 
@@ -138,7 +162,12 @@ final class EntryValidator
             $errors[] = 'Field source is not an HTTPS link.';
         }
 
-        if (isset($entry['stack']) && ! in_array($entry['stack'], self::STACKS, true)) {
+        if ($this->tools && isset($entry['language']) && ! in_array($entry['language'], self::LANGUAGES, true)) {
+            $errors[] = 'Unknown language: '.(is_string($entry['language']) ? $entry['language'] : gettype($entry['language']))
+                .'. Use one of: '.implode(', ', self::LANGUAGES).'.';
+        }
+
+        if (! $this->tools && isset($entry['stack']) && ! in_array($entry['stack'], self::STACKS, true)) {
             $errors[] = 'Unknown stack: '.(is_string($entry['stack']) ? $entry['stack'] : gettype($entry['stack']))
                 .'. Use one of: '.implode(', ', self::STACKS).'.';
         }

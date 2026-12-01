@@ -20,6 +20,17 @@ final class Format
         'php' => ['PHP', 'plain PHP'],
     ];
 
+    /** The code and label of each language in EntryValidator::LANGUAGES. The code reads as a file extension. */
+    private const array LANGUAGES = [
+        'go' => ['GO', 'Go'],
+        'rust' => ['RS', 'Rust'],
+        'javascript' => ['JS', 'JavaScript'],
+        'typescript' => ['TS', 'TypeScript'],
+        'c' => ['C', 'C'],
+        'cpp' => ['CPP', 'C++'],
+        'zig' => ['ZIG', 'Zig'],
+    ];
+
     /** The label of each topic in EntryValidator::TOPICS. */
     private const array TOPICS = [
         'ai' => 'AI',
@@ -101,6 +112,40 @@ final class Format
     public static function stackLabel(string $stack): string
     {
         return self::STACKS[$stack][1];
+    }
+
+    public static function languageCode(string $language): string
+    {
+        return self::LANGUAGES[$language][0];
+    }
+
+    public static function languageLabel(string $language): string
+    {
+        return self::LANGUAGES[$language][1];
+    }
+
+    /**
+     * The code in an entry's route block: its stack, or a tool's language.
+     */
+    public static function routeCode(Entry $entry): string
+    {
+        return $entry->isTool() ? self::languageCode($entry->language) : self::stackCode($entry->stack);
+    }
+
+    /**
+     * The name under the route code: the stack's, or the language's.
+     */
+    public static function routeLabel(Entry $entry): string
+    {
+        return $entry->isTool() ? self::languageLabel($entry->language) : self::stackLabel($entry->stack);
+    }
+
+    /**
+     * What the route block says, for screen readers and the copies: "Stack", or "Written in" for a tool.
+     */
+    public static function routeCaption(Entry $entry): string
+    {
+        return $entry->isTool() ? 'Written in' : 'Stack';
     }
 
     public static function topicLabel(string $topic): string

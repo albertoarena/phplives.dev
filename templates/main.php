@@ -13,6 +13,7 @@
  * @var array<string, string> $stacks Each stack on the slip, such as "33 Laravel". Each one opens its branch of the Map.
  * @var list<string> $thisWeek The slugs of the entries on the This Week hub of the Map.
  * @var int $archivedCount How many parcels are in the archive. The slip links to it when there are any.
+ * @var int|null $toolsCount How many tools the Built for PHP page lists. Null while the page is off.
  * @var list<\PhpLives\Post> $posts
  * @var string $copyScript
  * @var array<string, int> $counts
@@ -53,6 +54,9 @@ use PhpLives\Format;
 <?php endif ?>
 <?php if ($archivedCount > 0): ?>
           <div class="slip-archive"><dt>Archive</dt><dd><a href="/archive/"><?= $archivedCount ?> older <?= $archivedCount === 1 ? 'parcel' : 'parcels' ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></dd></div>
+<?php endif ?>
+<?php if ($toolsCount !== null): ?>
+          <div class="slip-archive slip-tools"><dt>Built for PHP</dt><dd><a href="/built-for-php/"><?= $toolsCount ?> <?= $toolsCount === 1 ? 'tool in another language' : 'tools in other languages' ?><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg></a></dd></div>
 <?php endif ?>
         </dl>
         <p class="slip-foot">Each date comes from the project's own source.</p>

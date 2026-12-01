@@ -175,3 +175,41 @@ it('starts again when the state file is missing or not valid', function (?string
 
     expect($status)->toBe(0);
 })->with([null, 'not json', '["a list"]']);
+
+it('checks the tools in the entries-for folder next to the entries too', function () {
+    mkdir($this->tmp.'/entries-for');
+    brokenEntry($this->tmp.'/entries', '2026-09-01-first.php', 'first');
+    $base = str_replace('http://', 'https://', FakeDevNull::url());
+    writeTool($this->tmp.'/entries-for', '2026-09-02-tool.php', [
+        'makers' => [['name' => 'Someone']],
+        'proof' => ['kind' => 'post', 'url' => "{$base}/tool/proof"],
+        'source' => "{$base}/tool",
+        'devnull' => 'Built for PHP: tool.',
+    ]);
+
+    [$status, $output] = checkLinks($this->tmp);
+    [, $only] = checkLinks($this->tmp, ['entries-for/2026-09-02-tool.php']);
+
+    expect($status)->toBe(1)
+        ->and($output)->toContain("2026-09-01-first.php\n")
+        ->and($output)->toContain("entries-for/2026-09-02-tool.php\n")
+        ->and($output)->toContain("broken (TLS error) {$base}/tool")
+        ->and($output)->toContain('4 links checked, 4 broken, 0 warnings.')
+        ->and($only)->toContain('2 links checked, 2 broken, 0 warnings.')
+        ->and($only)->not->toContain('first');
+});
+
+it('marks a warning on a tool with its own folder', function () {
+    mkdir($this->tmp.'/tools');
+    $down = str_replace('http://', 'https://', FakeDevNull::deadUrl());
+    writeTool($this->tmp.'/tools', '2026-09-02-tool.php', [
+        'makers' => [['name' => 'Someone']],
+        'proof' => ['kind' => 'post', 'url' => "{$down}/tool/proof"],
+        'source' => "{$down}/tool",
+        'devnull' => 'Built for PHP: tool.',
+    ]);
+
+    [, $output] = checkLinks($this->tmp, options: ['--annotate', "--entries-for={$this->tmp}/tools"]);
+
+    expect($output)->toContain("::warning file=entries-for/2026-09-02-tool.php::No answer from {$down}/tool/proof");
+});

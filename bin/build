@@ -4,7 +4,11 @@
 /**
  * Builds the static site.
  *
- *   bin/build [--entries=entries] [--out=dist] [--today=YYYY-MM-DD] [--devnull=https://dev-null.sh] [--no-cards]
+ *   bin/build [--entries=entries] [--entries-for=entries-for] [--out=dist] [--today=YYYY-MM-DD] [--devnull=https://dev-null.sh] [--no-cards]
+ *
+ * The tools of the Built for PHP page come from --entries-for, by default the
+ * entries-for folder next to the entries folder. The page is on only with
+ * Site::MIN_TOOLS tools or more.
  *
  * It looks up makers and posts on /dev/null. When /dev/null does not answer, the
  * site still builds. It then has no /dev/null links or posts.
@@ -24,17 +28,20 @@ use PhpLives\Site;
 require __DIR__.'/../vendor/autoload.php';
 
 $root = dirname(__DIR__);
-$options = getopt('', ['entries:', 'out:', 'today:', 'devnull:', 'no-cards']) + [
+$options = getopt('', ['entries:', 'entries-for:', 'out:', 'today:', 'devnull:', 'no-cards']) + [
     'entries' => "{$root}/entries",
     'out' => "{$root}/dist",
     'today' => 'today',
     'devnull' => DevNull::URL,
 ];
 
+$options['entries-for'] ??= dirname(rtrim($options['entries'], '/')).'/entries-for';
+
 $today = new DateTimeImmutable($options['today'], new DateTimeZone('UTC'));
 
 try {
     $entries = Entries::load($options['entries'], $today);
+    $tools = is_dir($options['entries-for']) ? Entries::load($options['entries-for'], $today, tools: true) : null;
 } catch (InvalidEntries $e) {
     fwrite(STDERR, $e->getMessage()."\n");
     exit(1);
@@ -43,7 +50,7 @@ try {
 $devnull = new DevNull($options['devnull']);
 $makers = [];
 
-foreach ($entries->all() as $entry) {
+foreach ([...$entries->all(), ...($tools?->all() ?? [])] as $entry) {
     foreach ($entry->makers as $maker) {
         if ($maker->github !== null) {
             $makers[strtolower($maker->github)] ??= $maker->github;
@@ -54,14 +61,24 @@ foreach ($entries->all() as $entry) {
 $profiles = $devnull->profiles(array_values($makers));
 $posts = $profiles === null ? null : $devnull->posts(DevNull::ACCOUNT);
 
-$site = new Site($entries, $today, $profiles ?? [], $posts ?? [], shareCards: isset($options['no-cards']) ? false : null);
+$site = new Site($entries, $today, $profiles ?? [], $posts ?? [], shareCards: isset($options['no-cards']) ? false : null, tools: $tools);
 $site->write($options['out']);
 
 $count = count($entries->all());
+$toolCount = count($tools?->all() ?? []);
 printf("Built %d pages from %d %s into %s\n", count($site->pages()), $count, $count === 1 ? 'entry' : 'entries', $options['out']);
 
+if ($tools !== null) {
+    printf(
+        "Built for PHP: %d %s. %s\n",
+        $toolCount, $toolCount === 1 ? 'tool' : 'tools',
+        $site->hasToolsPage() ? 'The page is on.' : 'The page needs '.Site::MIN_TOOLS.', so it is off.',
+    );
+}
+
 if ($site->hasShareCards()) {
-    printf("Drew %d share %s.\n", $count, $count === 1 ? 'card' : 'cards');
+    $cards = $count + ($site->hasToolsPage() ? $toolCount : 0);
+    printf("Drew %d share %s.\n", $cards, $cards === 1 ? 'card' : 'cards');
 } elseif ($site->hasEntryPages()) {
     printf(
         "No share cards: %s. Entry pages use the site card.\n",

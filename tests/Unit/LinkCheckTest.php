@@ -49,8 +49,18 @@ it('lists every link in an entry, once each', function () {
         'https://github.com/pestphp/pest',
         'https://github.com/nunomaduro',
         'https://github.com/brendt',
-        'https://phplives.dev',
     ]);
+});
+
+it('skips links to phplives.dev itself, which the same build makes', function () {
+    $entry = Entry::fromArray('pest-5', validEntry([
+        'devnull' => "Pest 5 https://pestphp.com/blog\n\nSee more at https://phplives.dev/built-for-php/ and http://phplives.dev.",
+    ]));
+
+    expect(LinkCheck::links($entry))
+        ->toContain('https://pestphp.com/blog')
+        ->not->toContain('https://phplives.dev/built-for-php/')
+        ->not->toContain('http://phplives.dev');
 });
 
 it('checks the docs link and the Packagist page when an entry gives them', function () {
