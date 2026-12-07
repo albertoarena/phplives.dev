@@ -2,7 +2,7 @@
 
 return [
     'name' => 'Laravel Auditor',
-    'sentence' => 'An audit method and read-only Laravel context tools for your AI coding agent, so it audits a Laravel app with evidence instead of guesses.',
+    'sentence' => 'An audit method and read-only Laravel context tools that give your AI coding agent facts about your app, so it is less likely to guess.',
     'details' => 'Your agent runs the audit. The package gives it the method, the rules and the facts about your project. Its 61 rules cover six domains: security, performance, architecture, database, testing and Laravel conventions. It works through Laravel Boost, or installs on its own for agents such as Claude Code, Codex, Cursor and Gemini.',
     'makers' => [
         ['name' => 'Punyapal Shah', 'github' => 'MrPunyapal'],
@@ -18,7 +18,7 @@ return [
     'docs' => 'https://mrpunyapal.github.io/laravel-auditor',
     'stack' => 'laravel',
     'topics' => ['ai', 'mcp', 'devtools'],
-    'devnull' => 'Shipped with PHP: Laravel Auditor. An audit method and read-only Laravel context tools for your AI coding agent, so it audits a Laravel app with evidence instead of guesses. https://github.com/MrPunyapal/laravel-auditor'
+    'devnull' => 'Shipped with PHP: Laravel Auditor. An audit method and read-only Laravel context tools that give your AI coding agent facts about your app, so it is less likely to guess. https://github.com/MrPunyapal/laravel-auditor'
         ."\n\n".'See more at https://phplives.dev',
     'checked' => '2026-12-07',
     'added' => '2026-12-07',
