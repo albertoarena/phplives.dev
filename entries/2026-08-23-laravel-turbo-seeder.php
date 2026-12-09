@@ -16,7 +16,7 @@ return [
     'package' => 'iz-ahmad/laravel-turbo-seeder',
     'licence' => 'MIT',
     'stack' => 'laravel',
-    'topics' => ['database', 'testing'],
+    'topics' => ['database', 'testing', 'devtools'],
     'devnull' => 'Shipped with PHP: Laravel Turbo Seeder. A bulk database seeder for Laravel that writes millions of rows in seconds, with chunked INSERT, MySQL LOAD DATA or PostgreSQL COPY. https://github.com/iz-ahmad/laravel-turbo-seeder'
         ."\n\n".'See more at https://phplives.dev',
     'checked' => '2026-12-09',
