@@ -3,7 +3,7 @@
 return [
     'name' => 'Quantum PHP Framework 3.0',
     'sentence' => 'A new major version of Quantum, a modular PHP framework focused on practical architecture, developer tooling and full project scaffolding.',
-    'details' => 'The 3.0 release adds a native cron runner and optional timestamps on models. It rebuilds the router and splits models into a base model and a database model. The project now checks its own code with PHPStan and PHP CS Fixer.',
+    'details' => 'The 3.0 release adds a native cron runner and optional timestamps on models. It reworks the router and splits models into a base model and a database model. The project now checks its own code with PHPStan and PHP CS Fixer.',
     'makers' => [
         ['name' => 'ArmaX', 'github' => 'armanist'],
     ],
