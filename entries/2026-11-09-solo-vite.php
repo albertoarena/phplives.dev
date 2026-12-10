@@ -3,7 +3,7 @@
 return [
     'name' => 'Solo Vite',
     'sentence' => 'A PHP library for using Vite without a framework, which prints the tags that load each entry from the dev server or from the build.',
-    'details' => 'While Vite runs, a small plugin keeps its address in a hot file, and the entries load from the dev server. From the build, an entry comes with its CSS and a modulepreload link for each chunk it imports. A Twig function prints the tags, and version() gives the asset version for Inertia.',
+    'details' => 'While Vite runs, a few lines in its config keep its address in a hot file, and the entries load from the dev server. From the build, an entry comes with its CSS and a modulepreload link for each chunk it imports. One call prints the tags, in PHP or through a Twig function, and version() gives the asset version for Inertia.',
     'makers' => [
         ['name' => 'Vitaliy Olos', 'github' => 'SoloPHP'],
     ],
