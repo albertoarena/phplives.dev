@@ -6,7 +6,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.12"
