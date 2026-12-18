@@ -2,8 +2,8 @@
 
 return [
     'name' => 'Solo Repository',
-    'sentence' => 'A PHP library for typed repositories on Doctrine DBAL, with one fallback rule for translations and relations loaded in batches.',
-    'details' => 'Map a table to your own objects, read through reusable queries and write explicitly. The library also has soft delete, native upserts and locking reads. It is tested on MySQL, MariaDB, PostgreSQL and SQLite.',
+    'sentence' => 'A PHP library for typed repositories on Doctrine DBAL, with relations loaded in batches and translations that follow one fallback rule.',
+    'details' => 'Map a table to your own objects, read through reusable queries and write explicitly. The library also has soft delete, upserts in one SQL statement and locking reads. It is tested on MySQL, MariaDB, PostgreSQL and SQLite.',
     'makers' => [
         ['name' => 'Vitaliy Olos', 'github' => 'SoloPHP'],
     ],
@@ -18,8 +18,8 @@ return [
     'docs' => 'https://solophp.github.io/Repository/',
     'topics' => ['database'],
     'stack' => 'php',
-    'devnull' => 'Shipped with PHP: Solo Repository. A PHP library for typed repositories on Doctrine DBAL, with one fallback rule for translations and relations loaded in batches. https://github.com/SoloPHP/Repository'
+    'devnull' => 'Shipped with PHP: Solo Repository. A PHP library for typed repositories on Doctrine DBAL, with relations loaded in batches and translations that follow one fallback rule. https://github.com/SoloPHP/Repository'
         ."\n\n".'See more at https://phplives.dev',
-    'checked' => '2026-12-10',
+    'checked' => '2026-12-18',
     'added' => '2026-12-10',
 ];
