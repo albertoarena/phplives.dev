@@ -14,7 +14,7 @@ return [
     ],
     'source' => 'https://github.com/ltoinel/Carbure',
     'licence' => 'MIT',
-    'docs' => 'https://ltoinel.github.io/Carbure/',
+    'docs' => 'https://carbure.org',
     'stack' => 'php',
     'topics' => ['self-hosted', 'mcp'],
     'devnull' => 'Shipped with PHP: Carbure. A self-hosted household budget app that syncs bank accounts, sorts expenses into categories and tracks budgets day by day. https://github.com/ltoinel/Carbure'
