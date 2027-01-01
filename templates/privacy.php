@@ -108,7 +108,7 @@ $mail = 'hello@albertoarena.it';
 
         <section>
           <h2>Links to other sites</h2>
-          <p>Each entry links to its own source, often on GitHub. The site also links to dev-null.sh, whyphp.dev, albertoarena.it and cogway.dev. Those sites are not part of phplives.dev. This page does not cover what they collect.</p>
+          <p>Each entry links to its own source, often on GitHub. The site also links to dev-null.sh, albertoarena.it and cogway.dev. Those sites are not part of phplives.dev. This page does not cover what they collect.</p>
         </section>
 
         <section>
