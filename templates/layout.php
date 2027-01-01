@@ -88,7 +88,7 @@ $nav = ['/' => 'Manifest', '/archive/' => 'Archive'] + ($toolsPage ? ['/built-fo
     </div>
     <div class="foot-grid">
       <p>Made by <a href="https://albertoarena.it/?utm_source=phplives.dev&amp;utm_medium=footer">Alberto Arena</a>, author and main maintainer.</p>
-      <p class="links"><a href="https://cogway.dev/?utm_source=phplives.dev&amp;utm_medium=footer">cogway.dev</a><a href="https://whyphp.dev">Why PHP? Read whyphp.dev</a></p>
+      <p class="links"><a href="https://cogway.dev/?utm_source=phplives.dev&amp;utm_medium=footer">cogway.dev</a></p>
     </div>
     <p class="fine">Every entry links to its own source. Dates are DD/MM/YYYY.</p>
     <p class="fine indie">phplives.dev is an independent site. /dev/null does not sponsor or endorse it.</p>

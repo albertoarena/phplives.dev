@@ -503,8 +503,8 @@ it('has the same frame on every page', function (string $page) {
     expect($doc->documentElement->getAttribute('lang'))->toBe('en')
         ->and($doc->querySelector('meta[name="viewport"]'))->not->toBeNull()
         ->and($doc->querySelector('title')->textContent)->toStartWith('phplives.dev')
+        ->and(hrefs($doc, 'footer a'))->not->toContain('https://whyphp.dev')
         ->and(hrefs($doc, 'footer a'))->toContain(
-            'https://whyphp.dev',
             'https://albertoarena.it/?utm_source=phplives.dev&utm_medium=footer',
             'https://cogway.dev/?utm_source=phplives.dev&utm_medium=footer',
         )
